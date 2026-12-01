@@ -57,6 +57,15 @@ function openZoom() {
 function closeZoom() {
   document.getElementById('zoom-overlay')?.classList.remove('active');
   document.body.style.overflow = '';
+  // Si se abrió una foto de reseña, regresa el zoom a la imagen de la galería
+  const zoomImg = document.getElementById('zoom-img');
+  if (zoomImg && currentImages[currentImgIndex]) zoomImg.src = currentImages[currentImgIndex];
+}
+
+function openReviewPhoto(src) {
+  const zoomImg = document.getElementById('zoom-img');
+  if (zoomImg) zoomImg.src = src;
+  openZoom();
 }
 
 document.addEventListener('keydown', e => {
@@ -112,9 +121,34 @@ function renderReviews(reviewsKey, productName) {
   if (!section) return;
 
   const reviews = loadReviews(reviewsKey);
-  const avg = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
+  // Reseñas fijas (escritas en el HTML de la página vía PRODUCT_DATA.featuredReviews)
+  const featured = (CURRENT_PRODUCT && CURRENT_PRODUCT.featuredReviews) || [];
+  const all = featured.concat(reviews);
+  const avg = all.length ? all.reduce((s, r) => s + r.rating, 0) / all.length : 0;
   const avgDisplay = avg.toFixed(1);
   const fullStars = Math.round(avg);
+
+  const featuredHtml = featured.length ? `
+    <div class="reviews-grid">
+      ${featured.map((r, i) => `
+        <figure class="review-card review-card--featured${i >= FEATURED_VISIBLE ? ' review-card--extra' : ''}">
+          <div class="stars">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+          ${r.title ? `<h3 class="review-title">${r.title}</h3>` : ''}
+          <blockquote class="review-quote">“${r.text}”</blockquote>
+          ${r.image ? `<button type="button" class="review-photo" onclick="openReviewPhoto('${r.image}')" aria-label="Ver foto de ${r.name}"><img src="${r.image}" alt="Foto de ${r.name}" loading="lazy"></button>` : ''}
+          <figcaption class="review-footer">
+            <div class="reviewer-avatar">${r.initials || r.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}</div>
+            <div>
+              <div class="reviewer-name">${r.name}</div>
+              ${r.tag ? `<div class="review-date">${r.tag}</div>` : ''}
+            </div>
+          </figcaption>
+        </figure>`).join('')}
+    </div>
+    ${featured.length > FEATURED_VISIBLE ? `
+    <div class="reviews-more">
+      <button type="button" class="btn btn-ghost" onclick="toggleMoreReviews(this)" aria-expanded="false">Ver más reseñas (${featured.length - FEATURED_VISIBLE})</button>
+    </div>` : ''}` : '';
 
   section.innerHTML = `
     <div class="reviews-header">
@@ -122,14 +156,16 @@ function renderReviews(reviewsKey, productName) {
         <h2>Reseñas</h2>
         <div class="rating-summary">
           <span class="stars">${'★'.repeat(fullStars)}${'☆'.repeat(5 - fullStars)}</span>
-          <span class="rating-num">${reviews.length > 0 ? avgDisplay + ' · ' : ''}${reviews.length} reseña${reviews.length !== 1 ? 's' : ''}</span>
+          <span class="rating-num">${all.length > 0 ? avgDisplay + ' · ' : ''}${all.length} reseña${all.length !== 1 ? 's' : ''}</span>
         </div>
       </div>
     </div>
 
+    ${featuredHtml}
+
     <div id="reviews-list">
       ${reviews.length === 0
-        ? `<p style="color:var(--ink-soft);font-size:0.95rem;margin-bottom:1.5rem">Aún no hay reseñas. ¡Sé la primera en compartir tu experiencia! ✦</p>`
+        ? featured.length ? '' : `<p style="color:var(--ink-soft);font-size:0.95rem;margin-bottom:1.5rem">Aún no hay reseñas. ¡Sé la primera en compartir tu experiencia! ✦</p>`
         : reviews.map(r => {
           const initials = r.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
           const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
@@ -178,6 +214,19 @@ function renderReviews(reviewsKey, productName) {
 
   // Init star selector
   initStarSelector();
+}
+
+// Cuántas reseñas fijas se muestran antes del botón "Ver más reseñas"
+const FEATURED_VISIBLE = 6;
+
+function toggleMoreReviews(btn) {
+  const grid = document.querySelector('#reviews-section .reviews-grid');
+  if (!grid) return;
+  const expanded = grid.classList.toggle('is-expanded');
+  btn.setAttribute('aria-expanded', expanded);
+  const hidden = grid.querySelectorAll('.review-card--extra').length;
+  btn.textContent = expanded ? 'Ver menos reseñas' : `Ver más reseñas (${hidden})`;
+  if (!expanded) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function initStarSelector() {
