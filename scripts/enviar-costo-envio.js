@@ -18,7 +18,7 @@ const ASUNTO = '✦ Costo de envío de tu pedido — Lectora de Estrellas';
 
 const precio = (n) => `$${Number(n).toLocaleString('es-MX')} MXN`;
 
-function buildHtml(nombre, opciones) {
+function buildHtml(nombre, opciones, conCaptura = true) {
   const filas = opciones.map((o) => `
       <tr>
         <td style="padding:12px 0;border-bottom:1px solid #eadfd3;font-size:15px;color:#1a1118;">${escapeHtml(o.nombre)}${o.dias ? `<br><span style="font-size:13px;color:#9b7a9e;">Entrega en ${escapeHtml(o.dias)}</span>` : ""}</td>
@@ -30,25 +30,25 @@ function buildHtml(nombre, opciones) {
 
   return brandEmailShell(`
     <p style="font-size:17px;color:#1a1118;margin:0 0 16px;">Hola ${escapeHtml(nombre)}! ✦</p>
-    <p style="font-size:15px;color:#3d2e3a;line-height:1.6;margin:0 0 16px;">Muchas gracias por tu pedido. Al momento de tu compra la página no pudo calcular el costo de envío a tu código postal, así que lo revisé y estas son las opciones disponibles (te adjunto la captura de la cotización):</p>
+    <p style="font-size:15px;color:#3d2e3a;line-height:1.6;margin:0 0 16px;">Muchas gracias por tu pedido. Al momento de tu compra la página no pudo calcular el costo de envío a tu código postal, así que lo revisé y estas son las opciones disponibles${conCaptura ? ' (te adjunto la captura de la cotización)' : ''}:</p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 24px;">${filas}
     </table>
 
-    <p style="font-size:15px;color:#3d2e3a;line-height:1.6;margin:0 0 24px;">Elige la opción que prefieras y da clic en su botón para pagarla. Es necesario cubrir el costo de envío para poder despachar tu pedido. Te recuerdo que los envíos inician a partir de diciembre y se realizan en el orden en que se recibieron las compras.</p>
+    <p style="font-size:15px;color:#3d2e3a;line-height:1.6;margin:0 0 24px;">Elige la opción que prefieras y da clic en su botón para pagarla. Es necesario cubrir el costo de envío para poder despachar tu pedido. Te recuerdo que los envíos inician a partir de enero y se realizan en el orden en que se recibieron las compras. Como cada pieza está hecha de forma artesanal, el tiempo de entrega de la paquetería empieza a contar a partir de que tu pedido sale de mi taller.</p>
 
     <p style="font-size:13px;color:#9b7a9e;line-height:1.6;margin:0;">Cualquier duda, responde a este correo o escríbeme en Instagram <a href="https://instagram.com/lectoradeestrellas" style="color:#6b4471;">@lectoradeestrellas</a></p>
   `);
 }
 
-function buildText(nombre, opciones) {
+function buildText(nombre, opciones, conCaptura = true) {
   return `Hola ${nombre}! ✦
 
-Muchas gracias por tu pedido. Al momento de tu compra la página no pudo calcular el costo de envío a tu código postal, así que lo revisé y estas son las opciones disponibles (te adjunto la captura de la cotización):
+Muchas gracias por tu pedido. Al momento de tu compra la página no pudo calcular el costo de envío a tu código postal, así que lo revisé y estas son las opciones disponibles${conCaptura ? ' (te adjunto la captura de la cotización)' : ''}:
 
 ${opciones.map((o) => `✦ ${o.nombre} — ${precio(o.precio)}${o.dias ? ` (entrega en ${o.dias})` : ''}\n  Pagar: ${o.link}`).join('\n')}
 
-Elige la opción que prefieras y da clic en su link para pagarla. Es necesario cubrir el costo de envío para poder despachar tu pedido. Te recuerdo que los envíos inician a partir de diciembre y se realizan en el orden en que se recibieron las compras.
+Elige la opción que prefieras y da clic en su link para pagarla. Es necesario cubrir el costo de envío para poder despachar tu pedido. Te recuerdo que los envíos inician a partir de enero y se realizan en el orden en que se recibieron las compras. Como cada pieza está hecha de forma artesanal, el tiempo de entrega de la paquetería empieza a contar a partir de que tu pedido sale de mi taller.
 
 Cualquier duda, responde a este correo o escríbeme en Instagram @lectoradeestrellas
 
@@ -71,15 +71,15 @@ async function main() {
   }
   const [email, nombre, captura] = resto;
 
-  if (!email || !nombre || !captura || !opciones.length) {
-    console.log('Uso: node scripts/enviar-costo-envio.js clienta@email.com "Nombre" captura.png --opcion "Paquetería|precio|link|días (opcional)" [--opcion ...] [--vista | --prueba]');
+  if (!email || !nombre || !opciones.length) {
+    console.log('Uso: node scripts/enviar-costo-envio.js clienta@email.com "Nombre" [captura.png] --opcion "Paquetería|precio|link|días (opcional)" [--opcion ...] [--vista | --prueba]');
     process.exit(1);
   }
-  if (!fs.existsSync(captura)) { console.error(`No encontré la captura: ${captura}`); process.exit(1); }
+  if (captura && !fs.existsSync(captura)) { console.error(`No encontré la captura: ${captura}`); process.exit(1); }
 
   if (vista) {
     const file = path.join(require('os').tmpdir(), 'vista-costo-envio.html');
-    fs.writeFileSync(file, `<meta charset="utf-8">${buildHtml(nombre, opciones)}<p style="text-align:center;font-family:sans-serif;color:#9b7a9e">📎 Adjunto: ${escapeHtml(path.basename(captura))}</p>`);
+    fs.writeFileSync(file, `<meta charset="utf-8">${buildHtml(nombre, opciones, !!captura)}${captura ? `<p style="text-align:center;font-family:sans-serif;color:#9b7a9e">📎 Adjunto: ${escapeHtml(path.basename(captura))}</p>` : ''}`);
     require('child_process').execSync(`open "${file}"`);
     console.log(`✓ Vista previa abierta en el navegador (no se envió nada). Se enviaría a ${email}`);
     return;
@@ -96,9 +96,9 @@ async function main() {
       to: [destino],
       reply_to: MI_CORREO,
       subject: ASUNTO,
-      html: buildHtml(nombre, opciones),
-      text: buildText(nombre, opciones),
-      attachments: [{ filename: `cotizacion-envio${path.extname(captura).toLowerCase() || '.png'}`, content: fs.readFileSync(captura).toString('base64') }],
+      html: buildHtml(nombre, opciones, !!captura),
+      text: buildText(nombre, opciones, !!captura),
+      ...(captura ? { attachments: [{ filename: `cotizacion-envio${path.extname(captura).toLowerCase() || '.png'}`, content: fs.readFileSync(captura).toString('base64') }] } : {}),
     }),
   });
   if (!res.ok) { console.error('No se pudo enviar:', await res.text()); process.exit(1); }

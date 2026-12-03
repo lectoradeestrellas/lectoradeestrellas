@@ -7,6 +7,7 @@
 
 const {
   routeToSheets,
+  estimateFee,
   saveToSupabase,
   sendConfirmationEmail,
   sendAdminNotification,
@@ -48,7 +49,17 @@ exports.handler = async (event) => {
       status:     'Pagado',
       notes:      body.birthData || '', // For carta astral orders
       payment_method: 'paypal',
+      paymentPlan: 'PayPal',
     };
+
+    // Comisión real de PayPal si vino en la captura; si no, estimada
+    const ppFee = parseFloat(body.paypalFee);
+    const ppNet = parseFloat(body.paypalNet);
+    if (!isNaN(ppFee) && !isNaN(ppNet)) {
+      orderData.fee = ppFee; orderData.net = ppNet;
+    } else {
+      Object.assign(orderData, estimateFee(Number(body.total || 0), 'PayPal'));
+    }
 
     // 1. Write to Google Sheets (tab según tipo de producto)
     const productIds = products.map(p => p.id).filter(Boolean);

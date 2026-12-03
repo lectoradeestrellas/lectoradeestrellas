@@ -378,6 +378,13 @@
 .add-btn-main.added { background: #2d7a4f; }
 .add-btn-main:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
 
+.payment-methods { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin: 0.9rem 0 0.4rem; }
+.payment-methods-label { display: inline-flex; align-items: center; gap: 0.35rem; font-family: var(--font-ui); font-size: 0.78rem; color: var(--ink-soft); margin-right: 0.15rem; }
+.payment-badge { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 0.6rem; background: #fff; border: 1px solid rgba(155,122,158,0.25); border-radius: 6px; }
+.payment-badge img { display: block; height: 14px; width: auto; }
+.payment-badge--mc img { height: 18px; }
+.msi-line { font-family: var(--font-ui); font-size: 0.82rem; color: var(--plum); margin: 0.2rem 0 0.5rem; }
+
 .shipping-note {
   display: flex;
   align-items: center;

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>¡Pedido confirmado! — Lectora de Estrellas</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261203">
   <style>
     body { background: var(--cream); display: flex; flex-direction: column; min-height: 100vh; }
     .confirm-wrap {
@@ -123,10 +123,19 @@
   </div>
 </div>
 
-<script src="js/main.js?v=20261113"></script>
+<script src="js/main.js?v=20261203"></script>
 <script>
   const params = new URLSearchParams(window.location.search);
-  const orderId = params.get('order');
+  // Si Stripe redirigió aquí (p. ej. verificación del banco), viene payment_intent + redirect_status
+  const redirectStatus = params.get('redirect_status');
+  if (redirectStatus === 'succeeded' || redirectStatus === 'processing') {
+    const _cartNow = localStorage.getItem('lde_cart');
+    if (_cartNow) sessionStorage.setItem('lde_last_cart', _cartNow);
+    localStorage.removeItem('lde_cart');
+  } else if (redirectStatus === 'failed') {
+    window.location.replace('checkout.html?pago=fallido');
+  }
+  const orderId = params.get('order') || params.get('payment_intent');
   if (orderId) {
     document.getElementById('order-id').textContent = `Pedido: ${orderId.slice(0, 20)}...`;
   }
@@ -176,6 +185,17 @@
       b.textContent = '✦ Ir a mis masterclasses';
       acts.insertBefore(b, acts.firstChild);
     }
+  }
+
+  // OXXO: la ficha ya se generó, el pedido se confirma cuando se pague
+  if (params.get('pendiente') === 'oxxo') {
+    document.querySelector('.confirm-icon').textContent = '🧾';
+    document.querySelector('h1').textContent = '¡Ya casi! Paga tu ficha en OXXO';
+    document.querySelector('.subtitle').textContent = 'Tu ficha de pago se generó correctamente. Tu pedido quedará confirmado en cuanto realices el pago en cualquier tienda OXXO.';
+    document.querySelector('.confirm-steps').innerHTML =
+      '<div class="confirm-step"><span class="step-num">1</span><span>Paga tu ficha en OXXO antes de su fecha de vencimiento</span></div>' +
+      '<div class="confirm-step"><span class="step-num">2</span><span>Cuando se acredite tu pago (hasta 1 día hábil) recibirás tu email de confirmación</span></div>' +
+      '<div class="confirm-step"><span class="step-num">3</span><span>Preparamos tu pedido con cariño y te enviamos tu número de guía 🌙</span></div>';
   }
 </script>
 </body>

@@ -270,6 +270,7 @@ function submitReview(reviewsKey, variantLabel) {
 function initProductPage(data) {
   CURRENT_PRODUCT = data;
   document.addEventListener('DOMContentLoaded', () => {
+    if (window.ldeTrack) window.ldeTrack('view_item', [{ id: data.id, name: data.name, price: data.price }]);
     initGallery(data.images || [data.image]);
     renderReviews(data.reviewsKey, data.name);
   });

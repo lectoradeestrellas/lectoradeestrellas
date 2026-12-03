@@ -3,6 +3,21 @@
    ============================================================ */
 
 // ── Cart State ───────────────────────────────────────────
+/* ── Google Analytics: eventos de compra ───────────────────
+   Manda eventos de e-commerce a GA4 si gtag está cargado. */
+window.ldeTrack = function (eventName, items, extra) {
+  if (typeof window.gtag !== 'function') return;
+  const list = (items || []).map(i => ({
+    item_id: i.id,
+    item_name: i.name,
+    price: Number(i.price) || 0,
+    quantity: i.qty || 1,
+    ...(i.variant ? { item_variant: i.variant } : {}),
+  }));
+  const value = list.reduce((s, i) => s + i.price * i.quantity, 0);
+  window.gtag('event', eventName, { currency: 'MXN', value, items: list, ...(extra || {}) });
+};
+
 const Cart = (() => {
   let items = JSON.parse(localStorage.getItem('lde_cart') || '[]');
 
@@ -27,6 +42,7 @@ const Cart = (() => {
     updateCount();
     renderSidebar();
     openSidebar();
+    window.ldeTrack('add_to_cart', [{ ...product, qty: 1 }]);
   };
 
   const remove = (id) => {

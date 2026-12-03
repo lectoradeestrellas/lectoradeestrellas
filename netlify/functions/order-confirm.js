@@ -12,6 +12,7 @@ const {
   sendAdminNotification,
   sendDownloadLink,
   decrementLimitedStock,
+  estimateFee,
 } = require('./lib/order-processing');
 
 exports.handler = async (event) => {
@@ -70,6 +71,9 @@ exports.handler = async (event) => {
       payment_method: 'stripe',
     };
 
+    // Plan de pago y comisión real de Stripe (no detiene el pedido si falla)
+    Object.assign(orderData, await getStripePaymentInfo(stripeEvent, session));
+
     // 1. Write to Google Sheets (tab según tipo de producto)
     const productIds = (metadata.productIds || '').split(',').map(s => s.trim()).filter(Boolean);
     await routeToSheets(orderData, productIds);
@@ -103,3 +107,33 @@ exports.handler = async (event) => {
     return { statusCode: 500, body: JSON.stringify({ error: err.message }) };
   }
 };
+
+// Lee el cargo para saber cómo pagó (contado, 3/6 MSI, OXXO, Apple Pay…) y la comisión/neto reales
+async function getStripePaymentInfo(stripeEvent, pi) {
+  const total = (pi.amount || 0) / 100;
+  let plan = 'Tarjeta · Contado';
+  try {
+    if (stripeEvent.type === 'payment_intent.succeeded' && pi.latest_charge) {
+      const charge = await stripe.charges.retrieve(pi.latest_charge, { expand: ['balance_transaction'] });
+      const d = charge.payment_method_details || {};
+      if (d.type === 'card') {
+        const wallet = d.card?.wallet?.type;
+        const meses = d.card?.installments?.plan?.count;
+        const base = wallet === 'apple_pay' ? 'Apple Pay' : wallet === 'google_pay' ? 'Google Pay' : 'Tarjeta';
+        plan = meses ? `${base} · ${meses} MSI` : `${base} · Contado`;
+      } else if (d.type === 'oxxo') {
+        plan = 'OXXO';
+      } else if (d.type) {
+        plan = d.type;
+      }
+      const bt = charge.balance_transaction;
+      if (bt && typeof bt === 'object') {
+        return { paymentPlan: plan, fee: bt.fee / 100, net: bt.net / 100 };
+      }
+    }
+  } catch (err) {
+    console.error('No se pudo leer el cargo de Stripe:', err.message);
+  }
+  const est = estimateFee(total, plan);
+  return { paymentPlan: plan, fee: est.fee, net: est.net };
+}

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Checkout — Lectora de Estrellas</title>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261203">
   <script src="https://js.stripe.com/v3/"></script>
   <style>
     body { background: var(--cream); }
@@ -234,6 +234,7 @@
     }
 
     .paypal-btn-container { margin-top: 0.5rem; }
+    .msi-note { font-family: var(--font-ui); font-size: 0.82rem; color: var(--plum); background: rgba(155,122,158,0.08); border-radius: var(--radius-sm); padding: 0.65rem 0.85rem; margin-bottom: 0.9rem; line-height: 1.5; }
 
     /* ── Order Summary ── */
     .order-summary {
@@ -505,7 +506,7 @@
         <div class="payment-tabs">
           <button class="payment-tab active" onclick="setPaymentMethod('card')" id="tab-card">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-            Tarjeta
+            Tarjeta / OXXO
           </button>
           <button class="payment-tab" onclick="setPaymentMethod('paypal')" id="tab-paypal">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.59 3.025-2.566 4.643-5.813 4.643H12.47a.641.641 0 0 0-.634.741l-1.12 7.101-.316 2.005H14.3c.524 0 .967-.382 1.05-.9l.043-.224.842-5.35.055-.295a1.09 1.09 0 0 1 1.078-.9h.675c4.402 0 7.845-1.79 8.85-6.963.42-2.163.22-3.975-.651-5.157z"/></svg>
@@ -513,30 +514,12 @@
           </button>
         </div>
 
-        <!-- Card payment (Stripe) -->
+        <!-- Card payment (Stripe Payment Element: tarjeta con meses sin intereses, OXXO, Apple/Google Pay) -->
         <div id="card-payment">
-          <div class="field-row full" style="margin-bottom:0.75rem">
-            <div class="field">
-              <label>Número de tarjeta</label>
-              <div class="stripe-element" id="card-number-element"></div>
-            </div>
+          <div class="msi-note" id="msi-note" style="display:none">
+            ✦ Paga hasta en <strong>6 meses sin intereses</strong> con tarjetas de crédito participantes. Elige tu plan después de ingresar tu tarjeta.
           </div>
-          <div class="field-row">
-            <div class="field">
-              <label>Fecha de vencimiento</label>
-              <div class="stripe-element" id="card-expiry-element"></div>
-            </div>
-            <div class="field">
-              <label>CVV/CVC</label>
-              <div class="stripe-element" id="card-cvc-element"></div>
-            </div>
-          </div>
-          <div class="field-row full">
-            <div class="field">
-              <label>Nombre en la tarjeta</label>
-              <input type="text" id="card-name" placeholder="Como aparece en la tarjeta">
-            </div>
-          </div>
+          <div id="payment-element" style="min-height:120px"></div>
           <div id="stripe-error" style="color:var(--rose);font-family:var(--font-ui);font-size:0.82rem;margin-top:0.5rem"></div>
         </div>
 
@@ -573,7 +556,7 @@
 </div>
 
 <script src="js/products.js?v=2027f"></script>
-<script src="js/main.js?v=20261113"></script>
+<script src="js/main.js?v=20261203"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   // ── Prerellenar datos desde el perfil guardado ────────────────────────────
@@ -621,7 +604,8 @@
   const STRIPE_PK = document.currentScript?.getAttribute('data-pk') ||
     (typeof STRIPE_PUBLISHABLE_KEY !== 'undefined' ? STRIPE_PUBLISHABLE_KEY : 'pk_live_51KNmHfA75QzRA5YyzeCPwTpeHWo5gxswMgQzty2lvMHPpeshdaXg8IZAgdj4Ttjdo3K0KlQRxW8pVPI4zg8LuKIn00Md4neVLL');
 
-  let stripe, cardNumber, cardExpiry, cardCvc;
+  let stripe, stripeElements, paymentElement;
+  const MSI_MIN_TOTAL = 800; // a partir de este total se muestra el aviso de meses sin intereses
   let selectedShipping = null;
   let paymentMethod = 'card';
   let cartItems = [];
@@ -650,6 +634,9 @@
     }
     initStripe();
     syncCpFields();
+    if (new URLSearchParams(window.location.search).get('pago') === 'fallido') {
+      document.getElementById('stripe-error').textContent = 'Tu pago no se pudo completar. Intenta de nuevo o usa otro método de pago.';
+    }
 
     const rsvpPrefill = JSON.parse(sessionStorage.getItem('lde_rsvp_prefill') || 'null');
     if (rsvpPrefill) {
@@ -675,6 +662,8 @@
 
     if (cartItems.length === 0) {
       document.getElementById('submit-btn').disabled = true;
+    } else if (window.ldeTrack) {
+      window.ldeTrack('begin_checkout', cartItems);
     }
   }
 
@@ -716,6 +705,8 @@
       ? `$${selectedShipping.price.toLocaleString('es-MX')} MXN`
       : 'Ingresa tu CP';
     document.getElementById('summary-shipping').className = selectedShipping ? '' : 'totals-shipping-pending';
+    if (stripeElements && total > 0) stripeElements.update({ amount: Math.round(total * 100) });
+    updateMsiNote(total);
   }
 
   // ── Shipping ─────────────────────────────────────────────
@@ -858,37 +849,51 @@
   }
 
   // ── Stripe ────────────────────────────────────────────────
+  function currentTotal() {
+    return cartItems.reduce((s, i) => s + i.price * i.qty, 0) + (selectedShipping?.price || 0);
+  }
+
   function initStripe() {
     try {
-      stripe = Stripe(STRIPE_PK);
-      const elements = stripe.elements({
+      stripe = Stripe(STRIPE_PK, { locale: 'es-419' });
+      const total = currentTotal();
+      if (total <= 0) return; // carrito vacío
+      // Modo "deferred": el PaymentIntent se crea al confirmar. Los métodos (tarjeta + meses sin
+      // intereses, OXXO, Apple/Google Pay) salen de la configuración "Default" del Dashboard de Stripe.
+      stripeElements = stripe.elements({
+        mode: 'payment',
+        amount: Math.round(total * 100),
+        currency: 'mxn',
         fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&display=swap' }],
-      });
-
-      const style = {
-        base: {
-          fontFamily: '"DM Sans", sans-serif',
-          fontSize: '14px',
-          color: '#1a1118',
-          '::placeholder': { color: '#9b7a9e' },
+        appearance: {
+          theme: 'stripe',
+          variables: {
+            colorPrimary: '#6b4471',
+            colorText: '#1a1118',
+            colorDanger: '#c97d6e',
+            fontFamily: '"DM Sans", sans-serif',
+            borderRadius: '8px',
+          },
         },
-        invalid: { color: '#c97d6e' },
-      };
-
-      cardNumber = elements.create('cardNumber', { style });
-      cardExpiry = elements.create('cardExpiry', { style });
-      cardCvc    = elements.create('cardCvc',    { style });
-
-      cardNumber.mount('#card-number-element');
-      cardExpiry.mount('#card-expiry-element');
-      cardCvc.mount('#card-cvc-element');
-
-      cardNumber.on('change', e => {
-        document.getElementById('stripe-error').textContent = e.error?.message || '';
       });
+      paymentElement = stripeElements.create('payment', {
+        layout: 'tabs',
+        // Nombre y correo ya se piden en el formulario de contacto
+        fields: { billingDetails: { name: 'never', email: 'never' } },
+      });
+      paymentElement.mount('#payment-element');
+      paymentElement.on('change', () => {
+        document.getElementById('stripe-error').textContent = '';
+      });
+      updateMsiNote(total);
     } catch (e) {
       console.warn('Stripe not initialized:', e);
     }
+  }
+
+  function updateMsiNote(total) {
+    const note = document.getElementById('msi-note');
+    if (note) note.style.display = total >= MSI_MIN_TOTAL ? 'block' : 'none';
   }
 
   // ── Payment method ────────────────────────────────────────
@@ -1011,7 +1016,12 @@
   }
 
   async function processStripePayment(btn) {
-    const total = cartItems.reduce((s, i) => s + i.price * i.qty, 0) + (selectedShipping?.price || 0);
+    if (!stripeElements) throw new Error('No se pudo cargar el formulario de pago. Recarga la página e intenta de nuevo.');
+    // Valida los datos del método de pago antes de crear el cobro
+    const { error: submitError } = await stripeElements.submit();
+    if (submitError) throw new Error(submitError.message);
+
+    const total = currentTotal();
 
     const downloadLinks = cartItems
       .map(i => ({ name: i.name, url: window.PRODUCTS?.[i.id]?.downloadUrl }))
@@ -1048,17 +1058,37 @@
     const { clientSecret, error } = await res.json();
     if (error) throw new Error(error);
 
-    const { paymentIntent, error: stripeError } = await stripe.confirmCardPayment(clientSecret, {
-      payment_method: {
-        card: cardNumber,
-        billing_details: { name: document.getElementById('card-name').value || document.getElementById('contact-name').value },
+    const { paymentIntent, error: stripeError } = await stripe.confirmPayment({
+      elements: stripeElements,
+      clientSecret,
+      confirmParams: {
+        return_url: `${window.location.origin}/confirmacion.html`,
+        payment_method_data: {
+          billing_details: {
+            name:  document.getElementById('contact-name').value,
+            email: document.getElementById('contact-email').value,
+          },
+        },
       },
+      redirect: 'if_required',
     });
 
     if (stripeError) throw new Error(stripeError.message);
-    if (paymentIntent?.status === 'succeeded') {
+
+    if (paymentIntent?.status === 'succeeded' || paymentIntent?.status === 'processing') {
       handleOrderSuccess({ stripePaymentIntentId: paymentIntent.id });
+    } else if (paymentIntent?.status === 'requires_action' && paymentIntent.next_action?.type === 'oxxo_display_details') {
+      // OXXO: la clienta ya vio su ficha; el pedido se registra cuando pague (webhook de Stripe)
+      handleOxxoPending(paymentIntent.id);
+    } else {
+      throw new Error('No se pudo completar el pago. Intenta de nuevo o usa otro método.');
     }
+  }
+
+  function handleOxxoPending(paymentIntentId) {
+    sessionStorage.setItem('lde_last_cart', JSON.stringify(cartItems));
+    localStorage.removeItem('lde_cart');
+    window.location.href = `confirmacion.html?order=${paymentIntentId}&pendiente=oxxo`;
   }
 
   async function confirmPayPalOrder(details) {
@@ -1087,6 +1117,9 @@
           isDigital:       downloadLinks.length > 0 ? 'true' : 'false',
           downloadLinks:   JSON.stringify(downloadLinks),
           total:           cartItems.reduce((sum, i) => sum + i.price * (i.qty || 1), 0) + (selectedShipping?.price || 0),
+          // Comisión real de PayPal (si viene en la captura)
+          paypalFee:       details.purchase_units?.[0]?.payments?.captures?.[0]?.seller_receivable_breakdown?.paypal_fee?.value || '',
+          paypalNet:       details.purchase_units?.[0]?.payments?.captures?.[0]?.seller_receivable_breakdown?.net_amount?.value || '',
         }),
       });
     } catch (err) {
@@ -1096,11 +1129,32 @@
 
   function handleOrderSuccess(data) {
     localStorage.removeItem('lde_cart');
-    if (cartItems.some(i => i.event || EVENT_IDS.includes(i.id || ''))) {
-      document.getElementById('event-success-modal').style.display = 'flex';
-      return;
+
+    // Google Analytics: registra la compra (se espera máx. 1s antes de cambiar de página)
+    let continued = false;
+    const goOn = () => {
+      if (continued) return;
+      continued = true;
+      if (cartItems.some(i => i.event || EVENT_IDS.includes(i.id || ''))) {
+        document.getElementById('event-success-modal').style.display = 'flex';
+        return;
+      }
+      window.location.href = `confirmacion.html?order=${data.stripePaymentIntentId || data.paypalOrderId || 'ok'}`;
+    };
+    if (window.ldeTrack && typeof window.gtag === 'function') {
+      const shipping = selectedShipping?.price || 0;
+      const subtotal = cartItems.reduce((s, i) => s + i.price * i.qty, 0);
+      window.ldeTrack('purchase', cartItems, {
+        transaction_id: data.stripePaymentIntentId || data.paypalOrderId || String(Date.now()),
+        value: subtotal + shipping,
+        shipping,
+        payment_type: data.paypalOrderId ? 'paypal' : 'tarjeta',
+        event_callback: goOn,
+      });
+      setTimeout(goOn, 1000);
+    } else {
+      goOn();
     }
-    window.location.href = `confirmacion.html?order=${data.stripePaymentIntentId || data.paypalOrderId || 'ok'}`;
   }
 </script>
 

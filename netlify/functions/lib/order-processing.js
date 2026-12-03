@@ -4,6 +4,23 @@
 // Emails al cliente (confirmación, descarga) vía Resend — RESEND_API_KEY, RESEND_FROM_EMAIL
 // Notificación a Andrea y registro de usuaria vía Formspree — FORMSPREE_ENDPOINT
 
+// ── Comisión estimada (solo si la plataforma no da la cifra real) ──
+// Tarifas sin IVA; se les suma 16% de IVA. Revisar si Stripe/PayPal cambian precios.
+function estimateFee(total, plan) {
+  const t = Number(total) || 0;
+  const p = (plan || '').toLowerCase();
+  let fee;
+  if (p.startsWith('paypal'))   fee = t * 0.0395 + 4;
+  else if (p.startsWith('oxxo')) fee = t * 0.04 + 3;
+  else {
+    fee = t * 0.036 + 3;                       // tarjeta nacional
+    if (p.includes('3 msi')) fee += t * 0.05;  // meses sin intereses
+    if (p.includes('6 msi')) fee += t * 0.075;
+  }
+  fee = Math.round(fee * 1.16 * 100) / 100;
+  return { fee, net: Math.round((t - fee) * 100) / 100 };
+}
+
 // ── Google Sheets ─────────────────────────────────────────
 
 // Detecta el tipo de cada product ID y escribe en la pestaña correspondiente
@@ -21,7 +38,15 @@ async function routeToSheets(order, productIds) {
       order.orderId, order.date, order.customer, order.email, order.phone,
       order.products, cleanNum(order.subtotal), cleanNum(order.shipping), cleanNum(order.total),
       order.address, order.postalCode, order.city, order.state, order.country,
-      order.carrier, order.payment_method || '', order.status, order.notes,
+      order.carrier,                                            // O: Paquetería
+      order.payment_method || '',                               // P: Método de pago
+      null,                                                     // Q: Nº Guía (se llena a mano; null = no tocar)
+      order.status,                                             // R: Status
+      (order.notes && order.notes !== '[]') ? order.notes : '', // S: Notas (vacío si no hay datos de nacimiento)
+      null,                                                     // T: Total neto (fórmula de Andrea; no tocar)
+      order.paymentPlan || '',                                  // U: Plan de pago
+      order.fee != null ? Number(order.fee) : '',               // V: Comisión
+      order.net != null ? Number(order.net) : '',               // W: Neto recibido
     ]));
   }
 
@@ -267,8 +292,16 @@ async function sendResendEmail({ to, subject, text, html }) {
 const PICKUP_CARRIER = 'Recoger en Monterrey';
 const PICKUP_MESSAGE = 'Elegiste recoger tu pedido en el área metropolitana de Monterrey. Cuando esté listo te enviaré un correo con el día, el horario y el lugar de entrega.';
 
+// Aviso para pedidos de la Colección Lunar 2027 (hechos a mano). Cambia el tiempo aquí.
+const TIEMPO_ARTESANAL = 'en enero';
+const esColeccionLunar = products => /lunar 2027/i.test(products || '');
+function avisoArtesanal(isPickup) {
+  return `Cada pieza de la Colección Lunar 2027 se elabora de forma artesanal, con mucho cuidado y atención al detalle, por lo que tu pedido estará listo ${TIEMPO_ARTESANAL}. Los pedidos se preparan en el orden en que se reciben y ${isPickup ? 'te avisaré por correo en cuanto el tuyo esté listo para recoger' : 'te avisaré por correo con tu número de guía en cuanto el tuyo esté listo'}. ¡Gracias por tu paciencia, vale la pena la espera! ✦`;
+}
+
 async function sendConfirmationEmail(order) {
   const isPickup = order.carrier === PICKUP_CARRIER;
+  const artesanal = esColeccionLunar(order.products) ? avisoArtesanal(isPickup) : '';
   const shippingLabel = isPickup ? 'Gratis · Recoger en Monterrey' : order.shipping;
 
   const row = (label, value) => `
@@ -304,7 +337,12 @@ async function sendConfirmationEmail(order) {
         ${escapeHtml(order.country)}
       </p>
     </div>
-    <p style="font-size:14px;color:#3d2e3a;line-height:1.6;margin:0 0 20px;">Te avisaremos cuando tu pedido esté en camino con el número de guía.</p>`}
+    ${artesanal ? '' : '<p style="font-size:14px;color:#3d2e3a;line-height:1.6;margin:0 0 20px;">Te avisaremos cuando tu pedido esté en camino con el número de guía.</p>'}`}
+    ${artesanal ? `
+    <div style="border:1px solid #e8d9c4;border-radius:8px;padding:16px 20px;margin-bottom:24px;">
+      <p style="font-size:12px;color:#9b7a9e;margin:0 0 6px;text-transform:uppercase;letter-spacing:1px;">✦ Hecho a mano para ti</p>
+      <p style="font-size:14px;color:#3d2e3a;margin:0;line-height:1.6;">${artesanal}</p>
+    </div>` : ''}
     <p style="font-size:13px;color:#9b7a9e;line-height:1.6;margin:0;">Cualquier duda escríbeme a lalectorade.estrellas@gmail.com o en Instagram <a href="https://instagram.com/lectoradeestrellas" style="color:#6b4471;">@lectoradeestrellas</a></p>
   `);
 
@@ -329,8 +367,8 @@ ${isPickup ? PICKUP_MESSAGE : `Dirección de entrega:
 ${order.address}
 ${order.city}, ${order.state} ${order.postalCode}
 ${order.country}
-
-Te avisaremos cuando tu pedido esté en camino con el número de guía.`}
+${artesanal ? '' : '\nTe avisaremos cuando tu pedido esté en camino con el número de guía.'}`}
+${artesanal ? `\n✦ Hecho a mano para ti\n${artesanal}\n` : ''}
 
 Cualquier duda escríbeme a lalectorade.estrellas@gmail.com o en Instagram @lectoradeestrellas
 
@@ -409,6 +447,8 @@ Andrea ✦ Lectora de Estrellas
 }
 
 module.exports = {
+  estimateFee,
+  getGoogleToken,
   routeToSheets,
   writeToTab,
   saveToSupabase,

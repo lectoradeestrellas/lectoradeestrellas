@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lectora de Estrellas — Astrología, journaling & herramientas mágicas</title>
   <meta name="description" content="Guía cósmica para tu autoconocimiento y desarrollo personal. Lecturas astrales, herramientas mágicas, eventos y cursos con Andrea.">
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=20261203">
   <link rel="stylesheet" href="css/phone-mockup.css">
   <style>
     /* ── Hero ──────────────────────────────────────────── */
@@ -690,6 +690,16 @@
     }
 
     /* ── Responsive ──────────────────────────────────── */
+    /* Celular girado en horizontal: el hero crece con su contenido para que no se corte el título */
+    @media (orientation: landscape) and (max-height: 600px) {
+      .hero { height: auto; min-height: calc(100vh - 56px); }
+      .hero-content { padding: 2.5rem 2rem 2.5rem; max-width: 60%; margin: 0; }
+      .hero-title { font-size: clamp(2rem, 5.5vw, 2.8rem); margin-bottom: 0.6rem; }
+      .hero-sub { font-size: 0.95rem; margin-bottom: 1.1rem; max-width: 420px; }
+      .hero-tag { margin-bottom: 0.75rem; }
+      .hero-scroll { display: none; }
+    }
+
     @media (max-width: 1024px) {
       .collection-featured {
         grid-template-columns: 1fr 1fr;
@@ -726,6 +736,25 @@
       .hero-title { font-size: 2.2rem; }
       .event-card { grid-template-columns: 1fr; }
       .event-card-img { height: 180px; }
+    }
+    /* ── Cielo actual ── */
+    .cielo-actual { background: linear-gradient(135deg, var(--midnight), var(--deep-plum)); color: var(--cream); padding: 1.1rem 0; border-bottom: 1px solid rgba(212,168,83,0.25); }
+    .cielo-actual .container { display: flex; align-items: center; gap: 1.5rem; }
+    .cielo-titulo { flex-shrink: 0; display: flex; flex-direction: column; gap: 0.15rem; padding-right: 1.5rem; border-right: 1px solid rgba(212,168,83,0.3); }
+    .cielo-titulo h2 { font-family: var(--font-display); font-size: 0.9rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin: 0; font-weight: 500; }
+    .cielo-fecha { font-family: var(--font-ui); font-size: 0.75rem; color: rgba(245,237,224,0.75); }
+    .cielo-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; }
+    .cielo-item { display: flex; align-items: center; gap: 0.4rem; font-family: var(--font-ui); font-size: 0.82rem; white-space: nowrap; }
+    .cielo-item strong { color: #fff; font-weight: 500; }
+    .cielo-glifo { color: var(--gold); font-size: 1rem; line-height: 1; }
+    .cielo-signo { color: var(--gold); }
+    .cielo-nota { color: rgba(245,237,224,0.7); }
+    .cielo-retro { color: var(--gold); font-weight: 600; }
+    @media (max-width: 768px) {
+      .cielo-actual .container { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+      .cielo-titulo { flex-direction: row; align-items: baseline; gap: 0.6rem; border-right: none; padding-right: 0; }
+      .cielo-lista { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 0.25rem; scrollbar-width: none; }
+      .cielo-lista::-webkit-scrollbar { display: none; }
     }
   </style>
 
@@ -863,6 +892,17 @@
   </div>
 
   <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- ── Cielo actual (posiciones del día, js/cielo.js) ─── -->
+<section class="cielo-actual" id="cielo-actual" aria-label="Cielo actual" hidden>
+  <div class="container">
+    <div class="cielo-titulo">
+      <h2>Cielo actual</h2>
+      <span class="cielo-fecha"></span>
+    </div>
+    <ul class="cielo-lista"></ul>
+  </div>
 </section>
 
 <!-- ── Colección Lunar 2027 ───────────────────────────── -->
@@ -1075,7 +1115,7 @@
     <span class="eyebrow">Soy Andrea ✦</span>
     <h2>La astrología es la herramienta más honesta que conozco para conocerte a ti misma.</h2>
     <p>
-      Llevo más de cinco años leyendo cartas astrales y una cosa me queda clara: nada está escrito en piedra. Tu carta natal no es tu destino — es tu mapa. Y aprender a leerlo lo cambia todo.
+      Llevo seis años leyendo cartas astrales y una cosa me queda clara: nada está escrito en piedra. Tu carta natal no es tu destino — es tu mapa. Y aprender a leerlo lo cambia todo.
     </p>
     <p>
       Desde niña encontré en la astrología una forma para entenderme mejor. Hoy la comparto a través de sesiones 1:1, herramientas que diseño con intención y eventos donde aprendemos juntas.
@@ -1448,7 +1488,8 @@
   </div>
 </aside>
 
-<script src="js/main.js?v=20261113"></script>
+<script src="js/main.js?v=20261203"></script>
+<script src="js/cielo.js?v=20261203b"></script>
 <script>
   // Reveal animation trigger
   document.addEventListener('DOMContentLoaded', () => {
