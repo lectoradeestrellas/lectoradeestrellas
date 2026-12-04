@@ -458,15 +458,16 @@
   </div>
 </aside>
 
-<script src="js/products.js?v=2027f"></script>
+<script src="js/products.js?v=20261203e"></script>
 <script src="js/main.js?v=20261203"></script>
 <script>
   // ── Catalog rendering ─────────────────────────────────
   const CATALOG = [
     { key: 'agenda-lunar-2027', cat: 'agendas', image: 'images/productos/agenda-lunar-2027-1.jpg?v=2', optionsLabel: 'También en Bundle Lunar 2027' },
-    { key: 'diario-lunar-2027', cat: 'agendas', image: 'images/productos/diario-lunar-2027-1.jpg', optionsLabel: 'También en Bundle Lunar 2027' },
+    { key: 'diario-lunar-2027', cat: 'agendas', image: 'images/productos/diario-lunar-2027-1.jpg', optionsLabel: 'De regalo en el Bundle Lunar 2027' },
     { key: 'calendario-mini-lunar-2027', cat: 'agendas', image: 'images/productos/calendario-mini-lunar-2027-1.jpg', optionsLabel: 'También en Bundle Lunar 2027' },
     { key: 'print-calendario-lunar-2027', cat: 'agendas', alsoIn: ['prints'], image: 'images/productos/print-calendario-lunar-2027-1.jpg', optionsLabel: 'También en Bundle Lunar 2027' },
+    { key: 'calendario-astrologico-digital-2027', cat: 'agendas', alsoIn: ['digitales'], image: 'images/productos/calendario-astro-digital-2027-1.jpg', optionsLabel: 'Incluido con la Agenda Lunar 2027' },
     { key: 'workbook-zodiac-elements-duo', cat: 'cuadernos', image: 'images/productos/workbook-zodiac-1.jpg', optionsLabel: null },
     { key: 'workbook-emociones-ciclos', cat: 'cuadernos', image: 'images/productos/emociones-ciclos-1.jpg', optionsLabel: 'English · Español próximamente' },
     { key: 'libretas', cat: 'libretas', image: 'images/productos/libreta-mistica-1.jpg', optionsLabel: '6 diseños disponibles' },
@@ -475,7 +476,6 @@
     { key: 'print-carta-astral', cat: 'prints', image: 'images/productos/print-carta-astral-normal.jpg', optionsLabel: 'Con tus datos de nacimiento' },
     { key: 'print-carta-astral-infantil', cat: 'prints', image: 'images/productos/print-carta-astral-infantil.jpg', optionsLabel: '5 colores · con tus datos' },
     { key: 'agenda-lunar-2026-digital', cat: 'digitales', image: 'images/productos/agenda-digital-1.jpg', optionsLabel: null },
-    { key: 'calendario-astrologico-digital-2026', cat: 'digitales', image: 'images/productos/calendario-astro-digital-1.jpg', optionsLabel: null },
   ];
 
   const CATEGORY_LABELS = {
@@ -536,7 +536,8 @@
   function quickAdd(key) {
     const pr = PRODUCTS[key];
     if (!pr) return;
-    Cart.add({ id: key, name: pr.name, price: pr.price, image: `images/productos/${key}-1.jpg` });
+    const item = CATALOG.find(c => c.key === key);
+    Cart.add({ id: key, name: pr.name, price: pr.price, sku: pr.sku, image: (item && item.image) || pr.images?.[0] || `images/productos/${key}-1.jpg`, ...(pr.digital ? { digital: true } : {}) });
   }
 
   let currentCat = 'all';

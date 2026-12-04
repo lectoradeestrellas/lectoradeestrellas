@@ -102,3 +102,15 @@
   from = "/producto-print-calendario-lunar-2026.html"
   to = "/producto-print-calendario-lunar-2027.html"
   status = 301
+
+# Las páginas en inglés (/en/) enlazan a productos sin la carpeta; mandarlos a la página real
+[[redirects]]
+  from = "/en/producto-*"
+  to = "/producto-:splat"
+  status = 301
+
+# El calendario digital 2026 ya no se vende; los links viejos llevan al 2027
+[[redirects]]
+  from = "/producto-calendario-astrologico-digital-2026.html"
+  to = "/producto-calendario-astrologico-digital-2027.html"
+  status = 301

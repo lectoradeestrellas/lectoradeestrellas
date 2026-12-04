@@ -407,24 +407,43 @@ ${order.notes ? `Datos especiales:\n${order.notes}` : ''}
   });
 }
 
+// Foto del producto digital para el correo de descarga
+const DIGITAL_FOTOS = [
+  ['calendario astrológico digital 2027', 'calendario-astro-digital-2027-1.jpg'],
+  ['calendario astrológico digital', 'calendario-astro-digital-1.jpg'],
+  ['agenda lunar 2026 digital', 'agenda-digital-1.jpg'],
+];
+function fotoDigital(nombre) {
+  const n = (nombre || '').toLowerCase();
+  const f = DIGITAL_FOTOS.find(([clave]) => n.includes(clave));
+  return f ? `https://lectoradeestrellas.com/images/productos/${f[1]}` : '';
+}
+
 async function sendDownloadLink(order, downloadLinksJson) {
   if (!downloadLinksJson) return;
 
   let links;
   try { links = JSON.parse(downloadLinksJson); }
   catch { return; }
+  if (!Array.isArray(links) || !links.length) return;
 
   const html = brandEmailShell(`
     <p style="font-size:17px;color:#1a1118;margin:0 0 16px;">Hola ${escapeHtml(order.customer)}! ✦</p>
-    <p style="font-size:15px;color:#3d2e3a;line-height:1.6;margin:0 0 24px;">Tu producto digital está listo para descargar:</p>
-    ${links.map(l => `
-      <div style="margin-bottom:16px;">
-        <p style="font-size:14px;color:#3d2e3a;margin:0 0 8px;font-weight:bold;">${escapeHtml(l.name)}</p>
-        <a href="${l.url}" style="display:inline-block;background:#6b4471;color:#ffffff;font-size:13px;font-weight:bold;letter-spacing:0.5px;text-decoration:none;padding:12px 24px;border-radius:999px;">Descargar ✦</a>
-      </div>`).join('')}
-    <div style="background:#f5ede0;border-radius:8px;padding:14px 18px;margin-top:8px;">
-      <p style="font-size:13px;color:#9b7a9e;margin:0;">Este link es para uso personal. Por favor no lo compartas.</p>
+    <p style="font-size:15px;color:#3d2e3a;line-height:1.6;margin:0 0 24px;">¡Muchas gracias por tu compra! Me hace muy feliz que este producto te acompañe. Ya está listo para descargar:</p>
+    ${links.map(l => {
+      const foto = fotoDigital(l.name);
+      return `
+      <div style="margin-bottom:24px;">
+        ${foto ? `<img src="${escapeHtml(foto)}" alt="${escapeHtml(l.name)}" width="504" style="display:block;width:100%;max-width:504px;height:auto;border-radius:12px;margin:0 0 14px;">` : ''}
+        <p style="font-size:15px;color:#1a1118;margin:0 0 10px;font-weight:bold;">${escapeHtml(l.name)}</p>
+        <a href="${escapeHtml(l.url)}" style="display:inline-block;background:#6b4471;color:#ffffff;font-size:13px;font-weight:bold;letter-spacing:0.5px;text-decoration:none;padding:12px 24px;border-radius:999px;">Descargar ✦</a>
+      </div>`;
+    }).join('')}
+    <p style="font-size:14px;color:#3d2e3a;line-height:1.6;margin:0 0 20px;">Dentro encontrarás las instrucciones paso a paso. El acceso es permanente, así que puedes volver a este correo cuando lo necesites.</p>
+    <div style="background:#f5ede0;border-radius:12px;padding:16px 20px;margin:0 0 20px;">
+      <p style="font-size:14px;color:#6b4471;line-height:1.6;margin:0;">✦ <strong>Un favor especial:</strong> este link es para tu uso personal. Apreciaría muchísimo que no lo compartieras; así apoyas el trabajo artesanal y a una creadora independiente que pone todo su corazón en cada pieza. 💜</p>
     </div>
+    <p style="font-size:13px;color:#9b7a9e;line-height:1.6;margin:0;">Cualquier duda, responde a este correo o escríbeme en Instagram <a href="https://instagram.com/lectoradeestrellas" style="color:#6b4471;">@lectoradeestrellas</a></p>
   `);
 
   await sendResendEmail({
@@ -434,11 +453,15 @@ async function sendDownloadLink(order, downloadLinksJson) {
     text: `
 Hola ${order.customer}! ✦
 
-Tu producto digital está listo para descargar:
+¡Muchas gracias por tu compra! Me hace muy feliz que este producto te acompañe. Ya está listo para descargar:
 
 ${links.map(l => `${l.name}:\n${l.url}`).join('\n\n')}
 
-Este link es para uso personal. Por favor no lo compartas.
+Dentro encontrarás las instrucciones paso a paso. El acceso es permanente, así que puedes volver a este correo cuando lo necesites.
+
+✦ Un favor especial: este link es para tu uso personal. Apreciaría muchísimo que no lo compartieras; así apoyas el trabajo artesanal y a una creadora independiente que pone todo su corazón en cada pieza.
+
+Cualquier duda, responde a este correo o escríbeme en Instagram @lectoradeestrellas
 
 Con amor cósmico,
 Andrea ✦ Lectora de Estrellas

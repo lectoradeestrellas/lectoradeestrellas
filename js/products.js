@@ -446,6 +446,33 @@ const PRODUCTS = {
     downloadNote: 'Recibes el link de descarga en tu email al confirmar el pago',
     downloadUrl: 'https://drive.google.com/file/d/1DiKupYBO9yw-n1rbFbernhOTc312SMsf/view?usp=share_link',
   },
+  'calendario-astrologico-digital-2027': {
+    id: 'calendario-astrologico-digital-2027',
+    name: 'Calendario Astrológico Digital 2027',
+    category: 'digitales',
+    price: 350,
+    badge: 'Digital',
+    badgeType: 'digital',
+    sku: 'CALASTRODIGITAL27',
+    digital: true,
+    images: [
+      'images/productos/calendario-astro-digital-2027-1.jpg',
+      'images/productos/calendario-astro-digital-2027-2.jpg',
+      'images/productos/calendario-astro-digital-2027-3.jpg',
+    ],
+    description: `El calendario astrológico 2027 completo en formato digital. Todos los tránsitos, retrógrados, lunas llenas y nuevas, temporadas zodiacales y eventos cósmicos del año. Incluido con la Agenda Lunar 2027.`,
+    features: [
+      'Todos los eventos astrológicos 2027',
+      'Fases lunares y eclipses',
+      'Retrógrados planetarios',
+      'Archivo .ics para Google Calendar, iCal y Outlook',
+      'Descarga inmediata al comprar',
+    ],
+    specs: 'Archivo .ics · Descarga digital · Sin envío físico',
+    shipping: false,
+    downloadNote: 'Recibes el link de descarga en tu email al confirmar el pago',
+    downloadUrl: 'https://drive.google.com/drive/folders/11ttCZ9WLmgv0fJI_Zv73w2ZnLBq7s6HB?usp=share_link',
+  },
   /* ── EVENTOS & TALLERES ─────────────────────────────── */
 
   'taller-libreta-magica': {
