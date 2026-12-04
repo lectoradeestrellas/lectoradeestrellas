@@ -692,7 +692,7 @@
       const product = PRODUCTS[item.product_id] || {
         name: item.product_name,
         url: '#',
-        image: 'images/placeholder.jpg',
+        image: 'images/placeholder.svg',
         badge: 'Contenido',
       };
       const date = new Date(item.purchase_date).toLocaleDateString('es-MX', {
@@ -701,7 +701,7 @@
       return `
         <a href="${product.url}" class="access-card">
           <div class="access-card-img">
-            <img src="${product.image}" alt="${product.name}" onerror="this.src='images/placeholder.jpg'">
+            <img src="${product.image}" alt="${product.name}" onerror="this.src='images/placeholder.svg'">
             <span class="access-card-badge">${product.badge}</span>
           </div>
           <div class="access-card-body">

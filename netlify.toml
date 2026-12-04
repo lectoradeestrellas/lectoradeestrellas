@@ -103,10 +103,11 @@
   to = "/producto-print-calendario-lunar-2027.html"
   status = 301
 
-# Las páginas en inglés (/en/) enlazan a productos sin la carpeta; mandarlos a la página real
+# Las páginas en inglés (/en/) enlazan a páginas que solo existen en español
+# (tienda, blog, productos...). Si la página no existe en /en/, mandarlas a la versión en español.
 [[redirects]]
-  from = "/en/producto-*"
-  to = "/producto-:splat"
+  from = "/en/*"
+  to = "/:splat"
   status = 301
 
 # El calendario digital 2026 ya no se vende; los links viejos llevan al 2027

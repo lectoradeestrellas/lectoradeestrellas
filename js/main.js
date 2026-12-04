@@ -84,7 +84,7 @@ const Cart = (() => {
     container.innerHTML = items.map(item => `
       <div class="cart-item" data-id="${item.id}">
         <div class="cart-item-img">
-          <img src="${item.image || 'images/placeholder.jpg'}" alt="${item.name}" loading="lazy">
+          <img src="${item.image || 'images/placeholder.svg'}" alt="${item.name}" loading="lazy">
         </div>
         <div class="cart-item-info">
           <div class="cart-item-name">${item.name}</div>

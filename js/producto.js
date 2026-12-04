@@ -21,7 +21,7 @@ function renderThumbs() {
   if (!container) return;
   container.innerHTML = currentImages.map((src, i) => `
     <div class="gallery-thumb ${i === 0 ? 'active' : ''}" onclick="setMainImage('${src}', ${i})">
-      <img src="${src}" alt="" loading="lazy" onerror="this.src='images/placeholder.jpg'">
+      <img src="${src}" alt="" loading="lazy" onerror="this.src='images/placeholder.svg'">
     </div>`).join('');
 }
 
@@ -89,7 +89,7 @@ function addToCart() {
       id: CURRENT_PRODUCT.id,
       name: CURRENT_PRODUCT.name,
       price: CURRENT_PRODUCT.price,
-      image: currentImages[0] || 'images/placeholder.jpg',
+      image: currentImages[0] || 'images/placeholder.svg',
       sku: CURRENT_PRODUCT.sku || '',
     });
   }

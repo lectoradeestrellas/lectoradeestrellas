@@ -196,28 +196,28 @@
       <h3 style="font-size:1.4rem;margin-bottom:1.5rem">También te puede interesar</h3>
       <div class="grid-4">
         <a href="producto-agenda-lunar-2027.html" style="text-decoration:none" class="product-card">
-          <div class="product-card-img"><img src="images/productos/agenda-lunar-2027-1.jpg?v=2" alt="Agenda Lunar 2027 Física" loading="lazy" onerror="this.src='images/placeholder.jpg'"></div>
+          <div class="product-card-img"><img src="images/productos/agenda-lunar-2027-1.jpg?v=2" alt="Agenda Lunar 2027 Física" loading="lazy" onerror="this.src='images/placeholder.svg'"></div>
           <div class="product-card-body">
             <div class="product-card-name">Agenda Lunar 2027 Física</div>
             <div class="product-card-price">$1,050 MXN</div>
           </div>
         </a>
         <a href="producto-libretas.html" style="text-decoration:none" class="product-card">
-          <div class="product-card-img"><img src="images/productos/libreta-mistica-1.jpg" alt="Libretas Artesanales" loading="lazy" onerror="this.src='images/placeholder.jpg'"></div>
+          <div class="product-card-img"><img src="images/productos/libreta-mistica-1.jpg" alt="Libretas Artesanales" loading="lazy" onerror="this.src='images/placeholder.svg'"></div>
           <div class="product-card-body">
             <div class="product-card-name">Libretas Artesanales</div>
             <div class="product-card-price">desde $200 MXN</div>
           </div>
         </a>
         <a href="sesiones.html" style="text-decoration:none" class="product-card">
-          <div class="product-card-img"><img src="images/sesiones/lectura-natal.jpg" alt="Lectura Natal" loading="lazy" onerror="this.src='images/placeholder.jpg'"></div>
+          <div class="product-card-img"><img src="images/sesiones/lectura-natal.jpg" alt="Lectura Natal" loading="lazy" onerror="this.src='images/placeholder.svg'"></div>
           <div class="product-card-body">
             <div class="product-card-name">Lectura Natal</div>
             <div class="product-card-price">$1,000 MXN</div>
           </div>
         </a>
         <a href="producto-print-carta-astral.html" style="text-decoration:none" class="product-card">
-          <div class="product-card-img"><img src="images/productos/print-carta-astral-normal.jpg" alt="Print Carta Astral" loading="lazy" onerror="this.src='images/placeholder.jpg'"></div>
+          <div class="product-card-img"><img src="images/productos/print-carta-astral-normal.jpg" alt="Print Carta Astral" loading="lazy" onerror="this.src='images/placeholder.svg'"></div>
           <div class="product-card-body">
             <div class="product-card-name">Print Carta Astral</div>
             <div class="product-card-price">$650 MXN</div>
@@ -247,8 +247,8 @@
 </aside>
 
 <script src="js/products.js?v=20261203e"></script>
-<script src="js/main.js?v=20261203"></script>
-<script src="js/producto.js?v=20261203"></script>
+<script src="js/main.js?v=20261203f"></script>
+<script src="js/producto.js?v=20261203f"></script>
 <script>
   const DIGITALES = [
     {
@@ -275,7 +275,7 @@
   function renderDigitalSelector() {
     document.getElementById('digital-selector').innerHTML = DIGITALES.map(d => `
       <div class="digital-card ${selectedDigital?.id === d.id ? 'active' : ''}" onclick="selectDigital('${d.id}')">
-        <img src="${d.images[0]}" alt="${d.name}" onerror="this.src='images/placeholder.jpg'">
+        <img src="${d.images[0]}" alt="${d.name}" onerror="this.src='images/placeholder.svg'">
         <div>
           <div class="digital-card-name">${d.name}</div>
           <div class="digital-card-desc">${d.format || 'PDF interactivo'} · Descarga inmediata</div>

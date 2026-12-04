@@ -815,19 +815,19 @@
       <h3 style="font-size:1.4rem;margin-bottom:1.5rem">También te puede interesar</h3>
       <div class="grid-4">
         <a href="producto-bundles.html" style="text-decoration:none" class="product-card">
-          <div class="product-card-img"><img src="images/productos/bundle-mistica-1.jpg" alt="Bundles" loading="lazy" onerror="this.src='images/placeholder.jpg'"></div>
+          <div class="product-card-img"><img src="images/productos/bundle-mistica-1.jpg" alt="Bundles" loading="lazy" onerror="this.src='images/placeholder.svg'"></div>
           <div class="product-card-body"><div class="product-card-name">Bundles</div><div class="product-card-price">$570 MXN</div></div>
         </a>
         <a href="producto-diario-zodiacal.html" style="text-decoration:none" class="product-card">
-          <div class="product-card-img"><img src="images/productos/diario-zodiacal-aries.jpg" alt="Diario Zodiacal" loading="lazy" onerror="this.src='images/placeholder.jpg'"></div>
+          <div class="product-card-img"><img src="images/productos/diario-zodiacal-aries.jpg" alt="Diario Zodiacal" loading="lazy" onerror="this.src='images/placeholder.svg'"></div>
           <div class="product-card-body"><div class="product-card-name">Diario Zodiacal</div><div class="product-card-price">$200 MXN</div></div>
         </a>
         <a href="producto-workbook-emociones.html" style="text-decoration:none" class="product-card">
-          <div class="product-card-img"><img src="images/productos/emociones-ciclos-1.jpg" alt="La Astrología de mis Emociones" loading="lazy" onerror="this.src='images/placeholder.jpg'"></div>
+          <div class="product-card-img"><img src="images/productos/emociones-ciclos-1.jpg" alt="La Astrología de mis Emociones" loading="lazy" onerror="this.src='images/placeholder.svg'"></div>
           <div class="product-card-body"><div class="product-card-name">La Astrología de mis Emociones</div><div class="product-card-price">$350 MXN</div></div>
         </a>
         <a href="producto-agenda-lunar-2027.html" style="text-decoration:none" class="product-card">
-          <div class="product-card-img"><img src="images/productos/agenda-lunar-2027-1.jpg?v=2" alt="Agenda Lunar 2027" loading="lazy" onerror="this.src='images/placeholder.jpg'"></div>
+          <div class="product-card-img"><img src="images/productos/agenda-lunar-2027-1.jpg?v=2" alt="Agenda Lunar 2027" loading="lazy" onerror="this.src='images/placeholder.svg'"></div>
           <div class="product-card-body"><div class="product-card-name">Agenda Lunar 2027</div><div class="product-card-price">$1,050 MXN</div></div>
         </a>
       </div>
@@ -909,7 +909,7 @@
 </aside>
 
 <script src="js/products.js?v=20261203e"></script>
-<script src="js/main.js?v=20261203"></script>
+<script src="js/main.js?v=20261203f"></script>
 <script>
   const DESIGNS = [
     { id: 'mistica',          name: 'Mística',              price: 250, images: ['images/productos/libreta-mistica-1.jpg','images/productos/libreta-mistica-2.jpg'], sku: 'LIB-MIST' },
@@ -965,7 +965,7 @@
     const container = document.getElementById('gallery-thumbs');
     container.innerHTML = images.map((src, i) => `
       <div class="gallery-thumb ${i === 0 ? 'active' : ''}" onclick="setMainImage('${src}', ${i})">
-        <img src="${src}" alt="" loading="lazy" onerror="this.src='images/placeholder.jpg'">
+        <img src="${src}" alt="" loading="lazy" onerror="this.src='images/placeholder.svg'">
       </div>`).join('');
     setMainImage(images[0], 0);
   }
@@ -991,7 +991,7 @@
     grid.innerHTML = DESIGNS.map(d => `
       <div class="design-option ${selectedDesign?.id === d.id ? 'active' : ''}"
            onclick="selectDesign('${d.id}')">
-        <img src="${d.images[0]}" alt="${d.name}" loading="lazy" onerror="this.src='images/placeholder.jpg'">
+        <img src="${d.images[0]}" alt="${d.name}" loading="lazy" onerror="this.src='images/placeholder.svg'">
         <div class="design-option-name">${d.name} · $${d.price}</div>
       </div>`).join('');
 
