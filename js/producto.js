@@ -112,18 +112,18 @@ function toggleDetail(btn) {
 }
 
 // ── Reviews ───────────────────────────────────────────────
-function loadReviews(key) {
-  return JSON.parse(localStorage.getItem(key) || '[]');
-}
+// Las reseñas nuevas no se publican solas: se envían a Andrea (correo + pestaña
+// "Reseñas" de Google Sheets) y ella decide cuáles se agregan como featuredReviews.
+let REVIEW_PRODUCT_NAME = '';
 
 function renderReviews(reviewsKey, productName) {
   const section = document.getElementById('reviews-section');
   if (!section) return;
+  REVIEW_PRODUCT_NAME = (CURRENT_PRODUCT && CURRENT_PRODUCT.name) || productName || document.title.split(/[—|–]/)[0].trim();
 
-  const reviews = loadReviews(reviewsKey);
   // Reseñas fijas (escritas en el HTML de la página vía PRODUCT_DATA.featuredReviews)
   const featured = (CURRENT_PRODUCT && CURRENT_PRODUCT.featuredReviews) || [];
-  const all = featured.concat(reviews);
+  const all = featured;
   const avg = all.length ? all.reduce((s, r) => s + r.rating, 0) / all.length : 0;
   const avgDisplay = avg.toFixed(1);
   const fullStars = Math.round(avg);
@@ -163,31 +163,9 @@ function renderReviews(reviewsKey, productName) {
 
     ${featuredHtml}
 
-    <div id="reviews-list">
-      ${reviews.length === 0
-        ? featured.length ? '' : `<p style="color:var(--ink-soft);font-size:0.95rem;margin-bottom:1.5rem">Aún no hay reseñas. ¡Sé la primera en compartir tu experiencia! ✦</p>`
-        : reviews.map(r => {
-          const initials = r.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-          const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
-          return `
-            <div class="review-card">
-              <div class="review-header">
-                <div class="reviewer-info">
-                  <div class="reviewer-avatar">${initials}</div>
-                  <div>
-                    <div class="reviewer-name">${r.name}</div>
-                    <div class="review-date">${r.variant ? r.variant + ' · ' : ''}${r.date}</div>
-                  </div>
-                </div>
-                <div class="stars" style="font-size:0.95rem">${stars}</div>
-              </div>
-              <div class="review-body">${r.text}</div>
-            </div>`;
-        }).join('')
-      }
-    </div>
+    ${featured.length ? '' : `<p style="color:var(--ink-soft);font-size:0.95rem;margin-bottom:1.5rem">Aún no hay reseñas. ¡Sé la primera en compartir tu experiencia! ✦</p>`}
 
-    <div class="write-review">
+    <div class="write-review" id="write-review">
       <h3>Deja tu reseña ✦</h3>
       <p class="subtitle">¿Ya tienes tu producto? Comparte tu experiencia.</p>
 
@@ -208,8 +186,9 @@ function renderReviews(reviewsKey, productName) {
       </div>
 
       <textarea class="review-textarea" id="review-text" placeholder="Cuéntanos tu experiencia..."></textarea>
+      <input type="text" id="review-website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 
-      <button class="btn btn-primary" onclick="submitReview('${reviewsKey}')">Publicar reseña ✦</button>
+      <button class="btn btn-primary" id="review-submit" onclick="submitReview()">Enviar reseña ✦</button>
     </div>`;
 
   // Init star selector
@@ -246,8 +225,9 @@ function initStarSelector() {
   });
 }
 
-function submitReview(reviewsKey, variantLabel) {
+async function submitReview(variantLabel) {
   const name = document.getElementById('reviewer-name')?.value.trim();
+  const email = document.getElementById('reviewer-email')?.value.trim() || '';
   const text = document.getElementById('review-text')?.value.trim();
 
   if (!name || !text || !reviewRating) {
@@ -255,15 +235,35 @@ function submitReview(reviewsKey, variantLabel) {
     return;
   }
 
-  const reviews = loadReviews(reviewsKey);
-  reviews.unshift({
-    name, text,
-    rating: reviewRating,
-    variant: variantLabel || '',
-    date: new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' }),
-  });
-  localStorage.setItem(reviewsKey, JSON.stringify(reviews));
-  renderReviews(reviewsKey);
+  const btn = document.getElementById('review-submit');
+  if (btn) { btn.disabled = true; btn.textContent = 'Enviando...'; }
+
+  try {
+    const res = await fetch('/.netlify/functions/review', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        producto: REVIEW_PRODUCT_NAME,
+        nombre: name,
+        email,
+        calificacion: reviewRating,
+        texto: text,
+        variante: typeof variantLabel === 'string' ? variantLabel : '',
+        pagina: location.pathname,
+        website: document.getElementById('review-website')?.value || '',
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'No se pudo enviar');
+
+    const box = document.getElementById('write-review');
+    if (box) box.innerHTML = `
+      <h3>¡Gracias, ${name.replace(/[<>&"]/g, '')}! ✦</h3>
+      <p class="subtitle" style="margin-bottom:0">Recibí tu reseña con mucho cariño. La revisaré y la publicaré pronto en esta página 🌙</p>`;
+  } catch (err) {
+    alert(`No se pudo enviar tu reseña: ${err.message}. Intenta de nuevo en un momento.`);
+    if (btn) { btn.disabled = false; btn.textContent = 'Enviar reseña ✦'; }
+  }
 }
 
 // ── Init (simple product, no variants) ───────────────────

@@ -610,8 +610,8 @@
   let paymentMethod = 'card';
   let cartItems = [];
 
-  const SESION_IDS = ['reporte-simbolos', 'tiradas-estacionales', 'tiradas-zodiacales'];
-  const EVENT_IDS = ['taller-libreta-magica'];
+  const SESION_IDS = ['reporte-simbolos', 'tiradas-estacionales', 'tiradas-zodiacales', 'tirada-anual-2027'];
+  const EVENT_IDS = ['taller-libreta-magica', 'visionboard-party-2026'];
 
   document.addEventListener('DOMContentLoaded', () => {
     loadCart();
@@ -1135,7 +1135,9 @@
     const goOn = () => {
       if (continued) return;
       continued = true;
-      if (cartItems.some(i => i.event || EVENT_IDS.includes(i.id || ''))) {
+      const evItem = cartItems.find(i => i.event || EVENT_IDS.includes(i.id || ''));
+      if (evItem) {
+        document.getElementById('event-success-name').textContent = evItem.name;
         document.getElementById('event-success-modal').style.display = 'flex';
         return;
       }
@@ -1161,9 +1163,9 @@
 <!-- Event Success Modal -->
 <div id="event-success-modal" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(21,13,30,0.65);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:1.5rem">
   <div style="background:var(--parchment);border-radius:var(--radius-lg);padding:2.5rem;max-width:480px;width:100%;box-shadow:var(--shadow-lg);text-align:center">
-    <div style="font-size:2.5rem;margin-bottom:1rem">📓✨</div>
+    <div style="font-size:2.5rem;margin-bottom:1rem">✨</div>
     <h3 style="font-size:1.5rem;margin-bottom:0.5rem;font-family:var(--font-display)">¡Gracias por inscribirte!</h3>
-    <p style="font-size:0.95rem;color:var(--ink-soft);line-height:1.7;margin-bottom:0.5rem">Tu lugar en el taller <strong>"Libreta Mágica"</strong> está confirmado.</p>
+    <p style="font-size:0.95rem;color:var(--ink-soft);line-height:1.7;margin-bottom:0.5rem">Tu lugar en <strong id="event-success-name">el evento</strong> está confirmado.</p>
     <p style="font-size:0.9rem;color:var(--ink-soft);line-height:1.7;margin-bottom:1.5rem">En unos minutos te llegará un correo de confirmación.</p>
     <a href="eventos.html" style="display:inline-block;padding:0.875rem 2rem;background:var(--plum);color:white;border-radius:var(--radius-full);font-family:var(--font-ui);font-size:0.85rem;font-weight:500;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;transition:background 0.25s">Volver a eventos ✦</a>
   </div>

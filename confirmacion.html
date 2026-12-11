@@ -144,13 +144,32 @@
   const _venus = _lc.some(i => i.id === 'curso-venus' || (i.name||'').toLowerCase().includes('venus'));
   const _mc    = _lc.some(i => (i.id||'').startsWith('masterclass-'));
   const _simb  = _lc.some(i => i.id === 'reporte-simbolos');
+  const _anual = _lc.some(i => i.id === 'tirada-anual-2027');
+  const _evento = _lc.find(i => i.event);
   const _voz   = _lc.some(i => i.id === 'tiradas-estacionales' || i.id === 'tiradas-zodiacales');
 
   const subtitle = document.querySelector('.subtitle');
   const steps    = document.querySelector('.confirm-steps');
   const acts     = document.querySelector('.confirm-actions');
 
-  if (_simb) {
+  if (_evento) {
+    document.querySelector('.moon-anim').textContent = '✨';
+    document.querySelector('h1').textContent = '¡Tu lugar está confirmado!';
+    subtitle.textContent = `Tu lugar en ${_evento.name} está reservado. ¡Qué emoción vernos!`;
+    steps.innerHTML =
+      '<div class="confirm-step"><span class="step-num">1</span><span>Recibirás un email de confirmación en los próximos minutos</span></div>' +
+      '<div class="confirm-step"><span class="step-num">2</span><span>Te avisaré por correo cualquier detalle del evento 🌙</span></div>' +
+      '<div class="confirm-step"><span class="step-num">3</span><span>¡Nos vemos en La Mano Oculta Café! ✦</span></div>';
+    acts.querySelector('a[href="tienda.html"]').setAttribute('href', 'eventos.html');
+    acts.querySelector('a[href="eventos.html"]').textContent = 'Ver eventos';
+  } else if (_anual) {
+    document.querySelector('h1').textContent = '¡Solicitud confirmada!';
+    subtitle.textContent = 'Tu Tirada Anual 2027 ha sido confirmada. La prepararé con intención para ti.';
+    steps.innerHTML =
+      '<div class="confirm-step"><span class="step-num">1</span><span>Recibirás un email de confirmación en los próximos minutos</span></div>' +
+      '<div class="confirm-step"><span class="step-num">2</span><span>Saco tus 13 cartas, las canalizo y escribo tu reporte ✨</span></div>' +
+      '<div class="confirm-step"><span class="step-num">3</span><span>Entrega de tu PDF por email en <strong>5-7 días hábiles</strong> 🌙</span></div>';
+  } else if (_simb) {
     document.querySelector('h1').textContent = '¡Solicitud confirmada!';
     subtitle.textContent = 'Tu reporte Símbolos ha sido confirmado. Me pondré a trabajar en él con dedicación.';
     steps.innerHTML =

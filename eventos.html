@@ -235,6 +235,60 @@
     .rsvp-success h4 { font-size: 1.3rem; margin-bottom: 0.5rem; }
     .rsvp-success p { font-size: 0.9rem; color: var(--ink-soft); line-height: 1.6; }
 
+    /* ── Visionboard / Magia Estacional ── */
+    .vb-art {
+      position: relative; width: 100%; height: 100%; min-height: 460px;
+      background: radial-gradient(circle at 25% 20%, rgba(255,255,255,0.18), transparent 45%),
+                  linear-gradient(160deg, #2a1a3d 0%, #4a2d5c 45%, #8a6a9e 80%, #d8c3e0 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; color: white; padding: 2rem;
+    }
+    .vb-art .vb-snow { font-size: 2.6rem; margin-bottom: 1rem; letter-spacing: 0.6rem; }
+    .vb-art .vb-title { font-family: var(--font-display); font-size: clamp(1.8rem,3.4vw,2.6rem); letter-spacing: 0.08em; line-height: 1.15; }
+    .vb-art .vb-date { font-family: var(--font-ui); font-size: 0.8rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-top: 1rem; }
+    .vb-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+    .vb-art:has(img) { background: #bc90b4; }
+    .event-includes { list-style: none; padding: 0; margin: 0 0 1.5rem; display: flex; flex-direction: column; gap: 0.45rem; }
+    .event-includes li { font-size: 0.93rem; color: var(--ink-soft); line-height: 1.5; }
+    .agenda-free-tag {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: rgba(212,168,83,0.14); color: #8a6420;
+      border-radius: var(--radius-full); padding: 0.4rem 1rem;
+      font-family: var(--font-ui); font-size: 0.8rem; font-weight: 600;
+      margin: 0 0 1.25rem 0.5rem;
+    }
+    .ciclo { margin-top: 3.5rem; }
+    .ciclo-head { text-align: center; margin-bottom: 2rem; }
+    .ciclo-head h2 { font-size: clamp(1.6rem,3vw,2.3rem); margin: 0.4rem 0 0.6rem; }
+    .ciclo-head p { color: var(--ink-soft); max-width: 560px; margin: 0 auto; line-height: 1.65; }
+    .ciclo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+    .ciclo-card {
+      background: white; border-radius: var(--radius-md); padding: 1.5rem 1.25rem;
+      border: 1px solid rgba(155,122,158,0.14); display: flex; flex-direction: column;
+    }
+    .ciclo-card.activo { border-color: var(--plum); box-shadow: var(--shadow-md); }
+    .ciclo-emoji { font-size: 1.8rem; margin-bottom: 0.6rem; }
+    .ciclo-season { font-family: var(--font-ui); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mauve); }
+    .ciclo-card h3 { font-size: 1.2rem; margin: 0.35rem 0 0.15rem; }
+    .ciclo-sub { font-style: italic; font-size: 0.9rem; color: var(--mauve); margin-bottom: 0.4rem; }
+    .ciclo-date { font-family: var(--font-ui); font-size: 0.78rem; font-weight: 600; color: var(--ink); margin-bottom: 0.6rem; }
+    .ciclo-card p { font-size: 0.9rem; color: var(--ink-soft); line-height: 1.55; flex: 1; margin-bottom: 1rem; }
+    .ciclo-status { font-family: var(--font-ui); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); }
+    .ciclo-foot { text-align: center; margin-top: 1.75rem; font-family: var(--font-ui); font-size: 0.88rem; color: var(--ink-soft); }
+    .ciclo-foot a { color: var(--plum); font-weight: 600; }
+    .rsvp-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: 1.1rem; }
+    .rsvp-choice label {
+      cursor: pointer; border: 1.5px solid rgba(155,122,158,0.25); border-radius: var(--radius-sm);
+      padding: 0.7rem 0.75rem; background: white; font-family: var(--font-ui); font-size: 0.8rem;
+      color: var(--ink-soft); line-height: 1.35; display: flex; gap: 0.5rem; align-items: flex-start;
+    }
+    .rsvp-choice label strong { display: block; color: var(--ink); font-size: 0.85rem; }
+    .rsvp-choice input { accent-color: var(--plum); margin-top: 0.15rem; }
+    .rsvp-choice label:has(input:checked) { border-color: var(--plum); box-shadow: 0 0 0 2px rgba(155,122,158,0.15); }
+    .rsvp-error { font-family: var(--font-ui); font-size: 0.8rem; color: var(--rose); margin: -0.25rem 0 0.9rem; display: none; }
+    @media (max-width: 900px) { .ciclo-grid { grid-template-columns: 1fr 1fr; } .vb-art { min-height: 320px; } .event-featured-img:has(.vb-art img) { min-height: 0; aspect-ratio: 4 / 5; } .vb-art:has(img) { min-height: 0; } }
+    @media (max-width: 560px) { .ciclo-grid, .rsvp-choice { grid-template-columns: 1fr; } .agenda-free-tag { margin-left: 0; } }
+
     /* ── Responsive ── */
     @media (max-width: 900px) {
       .event-featured { grid-template-columns: 1fr; }
@@ -353,7 +407,115 @@
       <h2>¡Separa tu lugar!</h2>
     </div>
 
-    <p style="text-align:center;color:var(--ink-soft);font-size:1.05rem;padding:1.5rem 0">Próximamente anunciaremos nuevas fechas ✨</p>
+    <!-- Visionboard Party — Featured upcoming event -->
+    <div class="event-featured" data-reveal>
+      <div class="event-featured-img">
+        <div class="vb-art">
+          <div class="vb-snow">❄ ✦ ❄</div>
+          <div class="vb-title">Visionboard<br>Party</div>
+          <div class="vb-date">27 · 12 · 2026</div>
+          <!-- Para usar tu flyer: sube images/eventos/visionboard-party-2026.jpg -->
+          <img src="images/eventos/visionboard-party-2026.jpg" alt="Visionboard Party" loading="lazy" onerror="this.remove()">
+        </div>
+      </div>
+      <div class="event-featured-body">
+        <div class="event-date-badge">Cupo limitado · 15 lugares</div>
+        <div class="event-subtitle">Magia Estacional · Invierno</div>
+        <h2>Visionboard Party</h2>
+
+        <p>Resetea tu frecuencia y empieza el 2027 sin cargas. Una tarde para soltar lo que ya no va contigo, limpiar tu energía y darle forma visual a todo lo que quieres crear este año.</p>
+
+        <div class="event-details-list">
+          <div class="event-detail">🗓 <strong>Domingo 27 de diciembre de 2026</strong></div>
+          <div class="event-detail">⏰ <strong>4:00 a 7:00 pm</strong></div>
+          <div class="event-detail">📍 <strong>La Mano Oculta Café</strong> · San Pedro Garza García</div>
+        </div>
+
+        <div>
+          <span class="event-price-tag">✦ Entrada: $250 MXN</span>
+          <span class="agenda-free-tag">🌙 Gratis con tu Agenda Lunar 2027</span>
+        </div>
+
+        <div class="event-actions">
+          <button class="btn btn-primary" id="vb-btn" onclick="openRsvpVB()">Separar mi lugar</button>
+          <a href="#visionboard-desc" class="btn btn-ghost btn-sm">Leer más ↓</a>
+        </div>
+        <p id="vb-stock-msg" style="font-family:var(--font-ui);font-size:0.82rem;margin-top:0.75rem;display:none"></p>
+      </div>
+    </div>
+
+    <!-- Full description -->
+    <div id="visionboard-desc" style="background:white;border-radius:var(--radius-lg);padding:2.5rem;margin-bottom:2rem;border:1px solid rgba(155,122,158,0.1)" data-reveal>
+      <h3 style="font-size:1.5rem;margin-bottom:1.25rem">Sobre este encuentro ❄️✨</h3>
+      <p style="color:var(--ink-soft);line-height:1.78;margin-bottom:1.25rem;font-size:0.97rem">El final del año es el momento perfecto para hacer una pausa, cerrar ciclos y preparar el terreno para lo nuevo. En esta Visionboard Party nos reunimos para recalibrar nuestra energía, soltar las cargas del 2026 y crear un mapa visual de todo lo que queremos atraer en el 2027.</p>
+      <p style="color:var(--ink-soft);line-height:1.78;margin-bottom:1.25rem;font-size:0.97rem">Es la actividad de invierno de la Magia Estacional de la Agenda Lunar 2027, así que si ya tienes tu agenda, ¡vienes a vivirla en comunidad!</p>
+      <h4 style="font-size:1.1rem;margin-bottom:0.75rem">¿Qué incluye?</h4>
+      <ul class="event-includes">
+        <li>✦ <strong>Reset energético</strong> con una limpia para empezar el año ligera y sin trabas</li>
+        <li>✦ <strong>Meditación canalizada guiada</strong> para conectar con lo que quieres crear en el 2027</li>
+        <li>✦ <strong>Creación de tu visionboard</strong> con todos los materiales: revistas, cartulina, tijeras, pegamento y más</li>
+      </ul>
+      <div style="background:rgba(212,168,83,0.12);border-radius:var(--radius-sm);padding:0.875rem 1rem;font-family:var(--font-ui);font-size:0.85rem;color:#7a5718;line-height:1.55;margin-bottom:1.25rem">
+        📖 <strong>¿Tienes tu Agenda Lunar 2027? ¡Llévala!</strong> Tu agenda tiene una sección especial para tu visionboard, así que puedes crearlo directo ahí y llevarlo contigo todo el año. Si no la tienes, lo haces en cartulina con los materiales incluidos.
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.4rem 1.5rem;margin-bottom:1.25rem">
+        <div style="font-size:0.9rem;color:var(--ink-soft)">🗓 Domingo 27 de diciembre de 2026</div>
+        <div style="font-size:0.9rem;color:var(--ink-soft)">⏰ 4:00 a 7:00 pm</div>
+        <div style="font-size:0.9rem;color:var(--ink-soft)">📍 La Mano Oculta Café, SPGG</div>
+        <div style="font-size:0.9rem;color:var(--ink-soft)">✦ $250 MXN · Gratis con tu Agenda Lunar 2027</div>
+      </div>
+      <div style="background:rgba(155,122,158,0.07);border-radius:var(--radius-sm);padding:0.875rem 1rem;font-family:var(--font-ui);font-size:0.85rem;color:var(--plum);line-height:1.55;margin-bottom:1.5rem">
+        🌙 <strong>¿Tienes tu Agenda Lunar 2027?</strong> Tu entrada es gratis: usa el código que viene en el PDF del código QR de tu agenda al separar tu lugar, y no olvides llevarla para hacer tu visionboard en ella. El cupo es de 15 personas, para todas.
+      </div>
+      <button class="btn btn-primary" onclick="openRsvpVB()">Separar mi lugar ✦</button>
+    </div>
+
+    <!-- Ciclo Magia Estacional -->
+    <div class="ciclo" id="magia-estacional">
+      <div class="ciclo-head" data-reveal>
+        <span class="eyebrow">Magia Estacional 2027</span>
+        <h2>4 encuentros, uno por estación</h2>
+        <p>Cada encuentro incluye una meditación canalizada, una actividad de la Agenda Lunar y una limpieza energética para recalibrar tu energía con la estación. <strong>Entrada $250 MXN o gratis con tu Agenda Lunar 2027.</strong></p>
+      </div>
+      <div class="ciclo-grid">
+        <div class="ciclo-card activo" data-reveal>
+          <div class="ciclo-emoji">❄️</div>
+          <div class="ciclo-season">Invierno</div>
+          <h3>Visionboard Party</h3>
+          <div class="ciclo-date">Dom 27 de diciembre, 2026</div>
+          <p>Resetea tu frecuencia y empieza el año sin cargas.</p>
+          <button class="btn btn-primary btn-sm" onclick="openRsvpVB()">Separar mi lugar</button>
+        </div>
+        <div class="ciclo-card" data-reveal data-delay="80ms">
+          <div class="ciclo-emoji">🌱</div>
+          <div class="ciclo-season">Primavera</div>
+          <h3>Árbol de Intenciones</h3>
+          <div class="ciclo-sub">Ritual de Ostara</div>
+          <div class="ciclo-date">Dom 21 de marzo, 2027</div>
+          <p>Siembra nuevos comienzos y abre tus caminos a la abundancia.</p>
+          <span class="ciclo-status">Próximamente</span>
+        </div>
+        <div class="ciclo-card" data-reveal data-delay="160ms">
+          <div class="ciclo-emoji">☀️</div>
+          <div class="ciclo-season">Verano</div>
+          <h3>Portal 8/8</h3>
+          <div class="ciclo-sub">Portal del León</div>
+          <div class="ciclo-date">Dom 8 de agosto, 2027</div>
+          <p>Manifestación y un boost de motivación para brillar.</p>
+          <span class="ciclo-status">Próximamente</span>
+        </div>
+        <div class="ciclo-card" data-reveal data-delay="240ms">
+          <div class="ciclo-emoji">🍂</div>
+          <div class="ciclo-season">Otoño</div>
+          <h3>Ritual 13 Intenciones</h3>
+          <div class="ciclo-sub">Samhain</div>
+          <div class="ciclo-date">Dom 31 de octubre, 2027</div>
+          <p>Suelta lo que ya cumplió su ciclo y conecta con tu magia.</p>
+          <span class="ciclo-status">Próximamente</span>
+        </div>
+      </div>
+      <p class="ciclo-foot">¿Aún no tienes tu agenda? Con la <a href="producto-agenda-lunar-2027.html">Agenda Lunar 2027</a> entras gratis a los 4 encuentros ✦</p>
+    </div>
 
   </div>
 </section>
@@ -555,6 +717,50 @@
   </div>
 </footer>
 
+<!-- RSVP Modal — Visionboard Party -->
+<div class="modal-overlay" id="rsvp-modal-vb" onclick="if(event.target===this)closeRsvpVB()">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeRsvpVB()">×</button>
+    <div id="rsvp-content-vb">
+      <div class="modal-event-tag">Magia Estacional · Invierno</div>
+      <h3>Visionboard Party</h3>
+      <div class="modal-event-meta">
+        🗓 Domingo 27 de diciembre · ⏰ 4:00 a 7:00 pm<br>
+        📍 La Mano Oculta Café · San Pedro Garza García
+      </div>
+
+      <div class="rsvp-choice">
+        <label><input type="radio" name="vb-tipo" value="agenda" checked onchange="vbTipo()"><span><strong>Tengo mi Agenda Lunar 2027</strong>Entrada gratis con código</span></label>
+        <label><input type="radio" name="vb-tipo" value="pago" onchange="vbTipo()"><span><strong>Entrada general</strong>$250 MXN · pago en línea</span></label>
+      </div>
+
+      <div class="rsvp-field">
+        <label class="rsvp-label" for="vb-nombre">Nombre completo *</label>
+        <input class="rsvp-input" type="text" id="vb-nombre" placeholder="Tu nombre completo" autocomplete="name">
+      </div>
+      <div class="rsvp-row">
+        <div class="rsvp-field">
+          <label class="rsvp-label" for="vb-email">Correo electrónico *</label>
+          <input class="rsvp-input" type="email" id="vb-email" placeholder="tu@email.com" autocomplete="email">
+        </div>
+        <div class="rsvp-field">
+          <label class="rsvp-label" for="vb-telefono">Teléfono *</label>
+          <input class="rsvp-input" type="tel" id="vb-telefono" placeholder="Tu teléfono" autocomplete="tel">
+        </div>
+      </div>
+      <div class="rsvp-field" id="vb-codigo-field">
+        <label class="rsvp-label" for="vb-codigo">Código de tu Agenda Lunar 2027 *</label>
+        <input class="rsvp-input" type="text" id="vb-codigo" placeholder="Viene en el PDF del código QR de tu agenda" autocapitalize="characters">
+      </div>
+      <p class="rsvp-error" id="vb-error"></p>
+
+      <div class="rsvp-note" id="vb-note"></div>
+
+      <button class="rsvp-submit" id="vb-submit" onclick="submitRsvpVB()">Confirmar mi lugar ✦</button>
+    </div>
+  </div>
+</div>
+
 <!-- Cart -->
 <div class="cart-overlay" id="cart-overlay"></div>
 <aside class="cart-sidebar" id="cart-sidebar">
@@ -603,9 +809,135 @@
       </div>`).join('');
   }
 
+  // ── Visionboard Party ─────────────────────────────────
+  // Debe coincidir con EVENTOS en netlify/functions/lib/order-processing.js
+  const VB = { id: 'visionboard-party-2026', name: 'Visionboard Party', price: 250, sku: 'EVENTO-VISIONBOARD-26', image: 'images/eventos/visionboard-party-2026.jpg' };
+
+  function openRsvpVB() {
+    document.getElementById('rsvp-modal-vb').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    vbTipo();
+  }
+  function closeRsvpVB() {
+    document.getElementById('rsvp-modal-vb').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function vbTipo() {
+    const agenda = document.querySelector('input[name="vb-tipo"]:checked')?.value === 'agenda';
+    document.getElementById('vb-codigo-field').style.display = agenda ? '' : 'none';
+    document.getElementById('vb-note').textContent = agenda
+      ? '🌙 Tu entrada es un regalo por tener tu Agenda Lunar 2027. Llévala ese día: haremos tu visionboard en su sección especial. Al confirmar te llegará un correo con los detalles.'
+      : '💫 La entrada de $250 MXN se paga en línea. Al completar tu pago confirmas tu lugar (cupo limitado a 15 personas).';
+    document.getElementById('vb-submit').textContent = agenda ? 'Confirmar mi lugar ✦' : 'Continuar al pago ✦';
+    document.getElementById('vb-error').style.display = 'none';
+  }
+  function vbError(msg) {
+    const el = document.getElementById('vb-error');
+    el.textContent = msg; el.style.display = 'block';
+  }
+  function vbLleno() {
+    document.getElementById('rsvp-content-vb').innerHTML = `
+      <div class="rsvp-success">
+        <div class="success-icon">❄️</div>
+        <h4>¡Cupo lleno!</h4>
+        <p>Los 15 lugares de la Visionboard Party ya están ocupados. Síguenos en Instagram para enterarte de los próximos encuentros de Magia Estacional.</p>
+        <button class="btn btn-secondary btn-sm" onclick="closeRsvpVB()" style="margin-top:1.5rem">Cerrar</button>
+      </div>`;
+  }
+
+  async function submitRsvpVB() {
+    const val = id => document.getElementById(id).value.trim();
+    const nombre = val('vb-nombre'), email = val('vb-email'), telefono = val('vb-telefono'), codigo = val('vb-codigo');
+    const agenda = document.querySelector('input[name="vb-tipo"]:checked')?.value === 'agenda';
+
+    const faltan = ['vb-nombre','vb-email','vb-telefono', ...(agenda ? ['vb-codigo'] : [])].filter(id => !val(id));
+    if (faltan.length || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      (faltan.length ? faltan : ['vb-email']).forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.add('error'); setTimeout(() => el.classList.remove('error'), 2500);
+      });
+      return vbError(faltan.length ? 'Completa los campos marcados.' : 'Revisa tu correo electrónico.');
+    }
+
+    const btn = document.getElementById('vb-submit');
+    btn.disabled = true;
+    btn.textContent = 'Verificando...';
+
+    if (agenda) {
+      try {
+        const res = await fetch('/.netlify/functions/rsvp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ eventoId: VB.id, nombre, email, telefono, codigo }),
+        });
+        const data = await res.json();
+        if (data.lleno) return vbLleno();
+        if (!data.success) {
+          btn.disabled = false; vbTipo();
+          if (data.error === 'codigo') document.getElementById('vb-codigo').classList.add('error');
+          return vbError(data.message || data.error || 'No pudimos registrarte, intenta de nuevo.');
+        }
+      } catch (e) {
+        btn.disabled = false; vbTipo();
+        return vbError('No pudimos registrarte. Revisa tu conexión e intenta de nuevo.');
+      }
+      window.ldeTrack && window.ldeTrack('sign_up', [{ ...VB, price: 0 }], { method: 'agenda-lunar' });
+      document.getElementById('rsvp-content-vb').innerHTML = `
+        <div class="rsvp-success">
+          <div class="success-icon">✨</div>
+          <h4>¡Tu lugar está confirmado!</h4>
+          <p>Hola <strong>${nombre.replace(/[<>&]/g, '')}</strong>, te espero el <strong>domingo 27 de diciembre de 4:00 a 7:00 pm</strong> en La Mano Oculta Café (San Pedro Garza García).</p>
+          <p style="margin-top:0.75rem">📖 No olvides llevar tu Agenda Lunar 2027: haremos tu visionboard en su sección especial.</p>
+          <p style="margin-top:0.75rem">Te llegará un correo de confirmación con todos los detalles. ¡Qué emoción cerrar el año juntas! 🌙</p>
+          <button class="btn btn-secondary btn-sm" onclick="closeRsvpVB()" style="margin-top:1.5rem">Cerrar</button>
+        </div>`;
+      checkVBStock();
+      return;
+    }
+
+    // Entrada general: revisar cupo y pasar al checkout
+    try {
+      const res = await fetch('/.netlify/functions/check-stock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: VB.id }),
+      });
+      const data = await res.json();
+      if (data.available === false) return vbLleno();
+    } catch (e) { console.warn('Stock check error:', e); }
+
+    if (!Cart.items().some(i => i.id === VB.id)) Cart.add({ ...VB, event: true });
+    btn.textContent = 'Redirigiendo al pago...';
+    window.location.href = 'checkout.html';
+  }
+
+  async function checkVBStock() {
+    try {
+      const res = await fetch('/.netlify/functions/check-stock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: VB.id }),
+      });
+      const data = await res.json();
+      const btn = document.getElementById('vb-btn');
+      const msg = document.getElementById('vb-stock-msg');
+      if (data.available === false) {
+        btn.disabled = true; btn.textContent = 'Cupo lleno';
+        btn.style.background = 'var(--mauve)'; btn.style.cursor = 'not-allowed';
+        msg.textContent = 'Los 15 lugares ya están ocupados. ¡Gracias por tanto amor! 💜';
+        msg.style.color = 'var(--rose)'; msg.style.display = 'block';
+      } else if (typeof data.stock_available === 'number') {
+        msg.textContent = `Quedan ${data.stock_available} de ${data.stock_total} lugares`;
+        msg.style.color = data.stock_available <= 5 ? 'var(--rose)' : 'var(--mauve)';
+        msg.style.display = 'block';
+      }
+    } catch (e) { /* sin conexión al cupo: no mostramos nada */ }
+  }
+
   // ── Init ─────────────────────────────────────────────
   document.addEventListener('DOMContentLoaded', () => {
     renderPastEvents();
+    checkVBStock();
 
     // Reveal animation
     const obs = new IntersectionObserver((entries) => {

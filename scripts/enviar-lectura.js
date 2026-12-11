@@ -22,6 +22,14 @@ function grabacionHtml(url) {
     </div>`;
 }
 
+// Invitación a dejar testimonio (abre el formulario en la página de sesiones)
+const LINK_TESTIMONIO = 'https://lectoradeestrellas.com/sesiones.html#testimonio';
+const testimonioHtml = `
+    <div style="border-top:1px solid #eadfea;padding-top:20px;margin:0 0 22px;text-align:center;">
+      <p style="font-size:15px;color:#3d2e3a;line-height:1.6;margin:0 0 14px;">¿Te gustó tu lectura? Me ayudaría muchísimo que me dejaras tu testimonio: tus palabras ayudan a que otras personas encuentren su camino hasta aquí 🌙</p>
+      <a href="${LINK_TESTIMONIO}" style="display:inline-block;background:#d4a853;color:#3d1f45;font-size:13px;font-weight:bold;letter-spacing:0.5px;text-decoration:none;padding:11px 22px;border-radius:999px;">Dejar mi testimonio ✦</a>
+    </div>`;
+
 function buildHtml(nombre, mensaje = MENSAJE_DEFAULT, grabacion) {
   return brandEmailShell(`
     <p style="font-size:17px;color:#1a1118;margin:0 0 16px;">Hola ${escapeHtml(nombre)}! ✦</p>
@@ -31,6 +39,7 @@ function buildHtml(nombre, mensaje = MENSAJE_DEFAULT, grabacion) {
     <div style="background:#f5ede0;border-radius:8px;padding:14px 18px;margin-bottom:20px;">
       <p style="font-size:13px;color:#6b4471;margin:0;">📎 Encontrarás el archivo adjunto en este correo.</p>
     </div>
+    ${testimonioHtml}
     <p style="font-size:13px;color:#9b7a9e;line-height:1.6;margin:0;">Cualquier duda escríbeme a lalectorade.estrellas@gmail.com o en Instagram <a href="https://instagram.com/lectoradeestrellas" style="color:#6b4471;">@lectoradeestrellas</a></p>
   `);
 }
@@ -78,7 +87,7 @@ async function main() {
       reply_to: 'lalectorade.estrellas@gmail.com',
       subject: '✦ Tu lectura — Lectora de Estrellas',
       html,
-      text: `Hola ${nombre}! ✦\n\n${mensaje || MENSAJE_DEFAULT}\n\n${grabacion ? `Tu grabación: ${grabacion}\nImportante: descárgala cuanto antes, después de un mes se borra.\n\n` : ''}Tómate tu tiempo para leer con calma; las estrellas no tienen prisa.\n\nCon amor cósmico,\nAndrea ✦ Lectora de Estrellas`,
+      text: `Hola ${nombre}! ✦\n\n${mensaje || MENSAJE_DEFAULT}\n\n${grabacion ? `Tu grabación: ${grabacion}\nImportante: descárgala cuanto antes, después de un mes se borra.\n\n` : ''}Tómate tu tiempo para leer con calma; las estrellas no tienen prisa.\n\n¿Te gustó tu lectura? Me ayudaría muchísimo que me dejaras tu testimonio: ${LINK_TESTIMONIO}\n\nCon amor cósmico,\nAndrea ✦ Lectora de Estrellas`,
       attachments: [{ filename: path.basename(pdfPath), content: pdf.toString('base64') }],
     }),
   });

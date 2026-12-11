@@ -849,7 +849,7 @@
       <div id="reviews-list"></div>
 
       <!-- Write review form -->
-      <div class="write-review">
+      <div class="write-review" id="write-review">
         <h3>Deja tu reseña ✦</h3>
         <p class="subtitle">¿Ya tienes tu libreta? Comparte tu experiencia con la comunidad.</p>
 
@@ -874,9 +874,15 @@
           </div>
         </div>
 
-        <textarea class="review-textarea" id="review-text" placeholder="Cuéntanos tu experiencia con la libreta..."></textarea>
+        <div class="form-field" style="margin-bottom:1rem">
+          <label class="form-label">Email (no se publica)</label>
+          <input class="form-input" type="email" id="reviewer-email" placeholder="tu@email.com">
+        </div>
 
-        <button class="btn btn-primary" onclick="submitReview()">Publicar reseña ✦</button>
+        <textarea class="review-textarea" id="review-text" placeholder="Cuéntanos tu experiencia con la libreta..."></textarea>
+        <input type="text" id="review-website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+
+        <button class="btn btn-primary" id="review-submit" onclick="submitReview()">Enviar reseña ✦</button>
       </div>
     </div>
 
@@ -1060,49 +1066,12 @@
   }
 
   // ── Reviews ───────────────────────────────────────────
-  const REVIEWS_KEY = 'lde_reviews_libretas';
-
-  function loadReviews() {
-    return JSON.parse(localStorage.getItem(REVIEWS_KEY) || '[]');
-  }
-
+  // Las reseñas nuevas no se publican solas: se envían a Andrea (correo + pestaña
+  // "Reseñas" de Google Sheets) y ella decide cuáles se agregan a la página.
   function renderReviews() {
-    const reviews = loadReviews();
-    const list = document.getElementById('reviews-list');
-    const count = document.getElementById('review-count');
-    const avgStars = document.getElementById('avg-stars');
-    const avgRating = document.getElementById('avg-rating');
-
-    count.textContent = reviews.length;
-
-    if (reviews.length === 0) {
-      list.innerHTML = `<p style="color:var(--ink-soft);font-size:0.95rem;margin-bottom:1.5rem">Aún no hay reseñas. ¡Sé la primera en compartir tu experiencia! ✦</p>`;
-      avgStars.textContent = '☆☆☆☆☆';
-      return;
-    }
-
-    const avg = reviews.reduce((s, r) => s + r.rating, 0) / reviews.length;
-    avgRating.innerHTML = `${avg.toFixed(1)} · <span id="review-count">${reviews.length}</span> reseña(s)`;
-    avgStars.textContent = '★'.repeat(Math.round(avg)) + '☆'.repeat(5 - Math.round(avg));
-
-    list.innerHTML = reviews.map(r => {
-      const initials = r.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-      const stars = '★'.repeat(r.rating) + '☆'.repeat(5 - r.rating);
-      return `
-        <div class="review-card">
-          <div class="review-header">
-            <div class="reviewer-info">
-              <div class="reviewer-avatar">${initials}</div>
-              <div>
-                <div class="reviewer-name">${r.name}</div>
-                <div class="review-date">${r.design ? `Libreta ${r.design} · ` : ''}${r.date}</div>
-              </div>
-            </div>
-            <div class="stars">${stars}</div>
-          </div>
-          <div class="review-body">${r.text}</div>
-        </div>`;
-    }).join('');
+    document.getElementById('review-count').textContent = 0;
+    document.getElementById('avg-stars').textContent = '☆☆☆☆☆';
+    document.getElementById('reviews-list').innerHTML = `<p style="color:var(--ink-soft);font-size:0.95rem;margin-bottom:1.5rem">Aún no hay reseñas. ¡Sé la primera en compartir tu experiencia! ✦</p>`;
   }
 
   // Star selector
@@ -1129,8 +1098,9 @@
     renderReviews();
   });
 
-  function submitReview() {
+  async function submitReview() {
     const name = document.getElementById('reviewer-name').value.trim();
+    const email = document.getElementById('reviewer-email').value.trim();
     const text = document.getElementById('review-text').value.trim();
     const design = document.getElementById('reviewer-design').value;
 
@@ -1139,21 +1109,34 @@
       return;
     }
 
-    const reviews = loadReviews();
-    reviews.unshift({
-      name, text, rating: reviewRating,
-      design: DESIGNS.find(d => d.id === design)?.name || '',
-      date: new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' }),
-    });
-    localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews));
+    const btn = document.getElementById('review-submit');
+    btn.disabled = true; btn.textContent = 'Enviando...';
 
-    document.getElementById('reviewer-name').value = '';
-    document.getElementById('review-text').value = '';
-    document.getElementById('reviewer-design').value = '';
-    reviewRating = 0;
-    document.querySelectorAll('#star-selector span').forEach(s => s.classList.remove('lit'));
+    try {
+      const res = await fetch('/.netlify/functions/review', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          producto: 'Libreta',
+          nombre: name,
+          email,
+          calificacion: reviewRating,
+          texto: text,
+          variante: DESIGNS.find(d => d.id === design)?.name || '',
+          pagina: location.pathname,
+          website: document.getElementById('review-website').value,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'No se pudo enviar');
 
-    renderReviews();
+      document.getElementById('write-review').innerHTML = `
+        <h3>¡Gracias, ${name.replace(/[<>&"]/g, '')}! ✦</h3>
+        <p class="subtitle" style="margin-bottom:0">Recibí tu reseña con mucho cariño. La revisaré y la publicaré pronto en esta página 🌙</p>`;
+    } catch (err) {
+      alert(`No se pudo enviar tu reseña: ${err.message}. Intenta de nuevo en un momento.`);
+      btn.disabled = false; btn.textContent = 'Enviar reseña ✦';
+    }
   }
 </script>
 </body>

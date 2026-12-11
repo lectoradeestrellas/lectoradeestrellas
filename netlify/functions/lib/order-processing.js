@@ -21,13 +21,34 @@ function estimateFee(total, plan) {
   return { fee, net: Math.round((t - fee) * 100) / 100 };
 }
 
+// ── Eventos presenciales ──────────────────────────────────
+// Datos de cada evento (para Sheets, correos y registro gratis con la agenda).
+// Debe coincidir con EVENTOS en eventos.html. Cambia aquí fecha y horario si cambian.
+const EVENTOS = {
+  'visionboard-party-2026': {
+    nombre: 'Visionboard Party',
+    fecha: 'Domingo 27 de diciembre de 2026',
+    horario: '4:00 a 7:00 pm',
+    lugar: 'La Mano Oculta Café · San Pedro Garza García',
+    direccion: 'Río Orinoco #175 L-13, Plaza de Marssella, San Pedro Garza García, N.L.',
+    nota: 'No olvides llevar tu Agenda Lunar 2027: tiene una sección especial de visionboard y lo haremos directo ahí.',
+  },
+};
+const textoEvento = ev => `${ev.fecha} · ${ev.horario}`;
+const mapaEvento = ev => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${ev.lugar.split(' · ')[0]}, ${ev.direccion}`)}`;
+// Dirección + botón al mapa para los correos de eventos
+const ubicacionEventoHtml = ev => ev.direccion ? `
+      <p style="font-size:13px;color:#3d2e3a;margin:10px 0 14px;line-height:1.5;">📍 ${escapeHtml(ev.direccion)}</p>
+      <a href="${escapeHtml(mapaEvento(ev))}" style="display:inline-block;background:#6b4471;color:#ffffff;font-size:13px;font-weight:bold;letter-spacing:0.5px;text-decoration:none;padding:10px 20px;border-radius:999px;">Ver ubicación en el mapa ✦</a>` : '';
+const ubicacionEventoTexto = ev => ev.direccion ? `\nDirección: ${ev.direccion}\nMapa: ${mapaEvento(ev)}` : '';
+
 // ── Google Sheets ─────────────────────────────────────────
 
 // Detecta el tipo de cada product ID y escribe en la pestaña correspondiente
 async function routeToSheets(order, productIds) {
   const isMasterclass = id => id.startsWith('masterclass-');
   const isCurso       = id => id.startsWith('curso-');
-  const isSesion      = id => ['reporte-simbolos','tiradas-estacionales','tiradas-zodiacales'].includes(id);
+  const isSesion      = id => ['reporte-simbolos','tiradas-estacionales','tiradas-zodiacales','tirada-anual-2027'].includes(id);
   const isPhysical    = id => !isMasterclass(id) && !isCurso(id) && !isSesion(id);
   const cleanNum      = val => parseFloat((val || '0').replace(/[^0-9.]/g, '')) || 0;
 
@@ -50,6 +71,15 @@ async function routeToSheets(order, productIds) {
     ]));
   }
 
+  // Eventos pagados: también a la lista de asistentes (pestaña RSVPs)
+  for (const id of productIds.filter(id => EVENTOS[id])) {
+    const ev = EVENTOS[id];
+    writes.push(writeToTab(order, 'RSVPs', [
+      order.date, order.customer, '', order.email, order.phone || '',
+      `${ev.nombre} · Pagado en línea (${order.total})`, textoEvento(ev), ev.lugar, '',
+    ]));
+  }
+
   if (productIds.some(isMasterclass)) {
     const items = order.products.split(',').filter(p => p.toLowerCase().includes('masterclass'));
     writes.push(writeToTab(order, 'Masterclasses', [
@@ -67,7 +97,7 @@ async function routeToSheets(order, productIds) {
   }
 
   if (productIds.some(isSesion)) {
-    const isSimbolos = productIds.includes('reporte-simbolos');
+    const isSimbolos = productIds.includes('reporte-simbolos') || productIds.includes('tirada-anual-2027');
     const isTirada = productIds.some(id => ['tiradas-estacionales','tiradas-zodiacales'].includes(id));
     const formato = isSimbolos ? 'PDF' : isTirada ? 'Nota de voz' : 'Google Meet';
     const duracion = isSimbolos ? '5-7 días hábiles' : isTirada ? '24-48 hrs' : '';
@@ -202,6 +232,7 @@ function parseProductsString(productsStr) {
 // Clave: ID del producto en el carrito → valor: fila de product_stock que descuenta.
 const STOCK_LIMITED_PRODUCTS = {
   'taller-libreta-magica': 'taller-libreta-magica',
+  'visionboard-party-2026': 'visionboard-party-2026',
 };
 
 // Descuenta del stock las unidades de cada producto de cupo limitado del pedido.
@@ -261,7 +292,7 @@ function brandEmailShell(bodyHtml) {
 </body>`;
 }
 
-async function sendResendEmail({ to, subject, text, html }) {
+async function sendResendEmail({ to, subject, text, html, replyTo }) {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) return;
 
@@ -275,6 +306,7 @@ async function sendResendEmail({ to, subject, text, html }) {
       body: JSON.stringify({
         from: process.env.RESEND_FROM_EMAIL || 'Lectora de Estrellas <onboarding@resend.dev>',
         to: [to],
+        ...(replyTo ? { reply_to: replyTo } : {}),
         subject,
         text,
         html,
@@ -302,7 +334,17 @@ function avisoArtesanal(isPickup) {
 async function sendConfirmationEmail(order) {
   const isPickup = order.carrier === PICKUP_CARRIER;
   const artesanal = esColeccionLunar(order.products) ? avisoArtesanal(isPickup) : '';
-  const shippingLabel = isPickup ? 'Gratis · Recoger en Monterrey' : order.shipping;
+  // Pedidos sin dirección = digitales, reportes o tiradas (no llevan envío)
+  const sinEnvio = !isPickup && !String(order.address || '').trim();
+  const shippingLabel = isPickup ? 'Gratis · Recoger en Monterrey' : sinEnvio ? 'Sin envío' : order.shipping;
+  const eventoPedido = Object.values(EVENTOS).find(ev => (order.products || '').toLowerCase().includes(ev.nombre.toLowerCase()));
+  const entregaSinEnvio = eventoPedido
+    ? `¡Tu lugar en la ${eventoPedido.nombre} está confirmado! Te espero el ${eventoPedido.fecha.toLowerCase()} en ${eventoPedido.lugar}. ${/confirmar/i.test(eventoPedido.horario) ? 'Te avisaré por correo el horario exacto.' : 'Horario: ' + eventoPedido.horario + '.'} ✨`
+    : /tirada anual|símbolos/i.test(order.products || '')
+    ? 'Recibirás tu reporte PDF por email en 5 a 7 días hábiles. Lo prepararé con mucha intención para ti ✨'
+    : /tiradas (estacionales|zodiacales)/i.test(order.products || '')
+      ? 'Recibirás tu tirada por email en 24 a 48 horas hábiles ✨'
+      : 'Te llegará un correo aparte con la descarga o el acceso a tu producto ✨';
 
   const row = (label, value) => `
     <tr>
@@ -324,7 +366,11 @@ async function sendConfirmationEmail(order) {
         <td style="padding:14px 0 0;text-align:right;color:#3d1f45;font-weight:bold;font-size:16px;">${escapeHtml(order.total)}</td>
       </tr>
     </table>
-    ${isPickup ? `
+    ${sinEnvio ? `
+    <div style="background:#f5ede0;border-radius:8px;padding:16px 20px;margin-bottom:24px;">
+      <p style="font-size:12px;color:#9b7a9e;margin:0 0 6px;text-transform:uppercase;letter-spacing:1px;">${eventoPedido ? 'Tu evento' : 'Entrega'}</p>
+      <p style="font-size:14px;color:#3d2e3a;margin:0;line-height:1.5;">${entregaSinEnvio}</p>${eventoPedido ? ubicacionEventoHtml(eventoPedido) : ''}
+    </div>` : isPickup ? `
     <div style="background:#f5ede0;border-radius:8px;padding:16px 20px;margin-bottom:24px;">
       <p style="font-size:12px;color:#9b7a9e;margin:0 0 6px;text-transform:uppercase;letter-spacing:1px;">Recoger en Monterrey</p>
       <p style="font-size:14px;color:#3d2e3a;margin:0;line-height:1.5;">${PICKUP_MESSAGE}</p>
@@ -363,7 +409,7 @@ Subtotal: ${order.subtotal}
 Envío: ${shippingLabel}
 Total: ${order.total}
 
-${isPickup ? PICKUP_MESSAGE : `Dirección de entrega:
+${sinEnvio ? entregaSinEnvio + (eventoPedido ? ubicacionEventoTexto(eventoPedido) : '') : isPickup ? PICKUP_MESSAGE : `Dirección de entrega:
 ${order.address}
 ${order.city}, ${order.state} ${order.postalCode}
 ${order.country}
@@ -481,6 +527,10 @@ module.exports = {
   sendDownloadLink,
   decrementLimitedStock,
   sendResendEmail,
+  EVENTOS,
+  textoEvento,
+  ubicacionEventoHtml,
+  ubicacionEventoTexto,
   brandEmailShell,
   escapeHtml,
 };
