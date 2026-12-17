@@ -85,7 +85,7 @@ async function main() {
       from: process.env.RESEND_FROM_EMAIL || 'Lectora de Estrellas <onboarding@resend.dev>',
       to: [email],
       reply_to: 'lalectorade.estrellas@gmail.com',
-      subject: '✦ Tu lectura — Lectora de Estrellas',
+      subject: 'Tu lectura — Lectora de Estrellas',
       html,
       text: `Hola ${nombre}! ✦\n\n${mensaje || MENSAJE_DEFAULT}\n\n${grabacion ? `Tu grabación: ${grabacion}\nImportante: descárgala cuanto antes, después de un mes se borra.\n\n` : ''}Tómate tu tiempo para leer con calma; las estrellas no tienen prisa.\n\n¿Te gustó tu lectura? Me ayudaría muchísimo que me dejaras tu testimonio: ${LINK_TESTIMONIO}\n\nCon amor cósmico,\nAndrea ✦ Lectora de Estrellas`,
       attachments: [{ filename: path.basename(pdfPath), content: pdf.toString('base64') }],

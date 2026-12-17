@@ -3,11 +3,7 @@
 // Variables requeridas: GOOGLE_SHEETS_ID, GOOGLE_SERVICE_ACCOUNT_KEY
 
 const { createClient } = require('@supabase/supabase-js');
-const { EVENTOS, textoEvento, ubicacionEventoHtml, ubicacionEventoTexto, sendResendEmail, brandEmailShell, escapeHtml } = require('./lib/order-processing');
-
-// Código para entrar gratis con la Agenda Lunar 2027 (va en el PDF del Drive del QR).
-// Se puede cambiar sin tocar el código con la variable CODIGO_AGENDA en Netlify.
-const CODIGO_AGENDA = (process.env.CODIGO_AGENDA || 'MAGIALUNAR27').toUpperCase();
+const { EVENTOS, textoEvento, ubicacionEventoHtml, ubicacionEventoTexto, CODIGO_AGENDA, sendResendEmail, brandEmailShell, escapeHtml } = require('./lib/order-processing');
 
 const json = (statusCode, obj) => ({
   statusCode,
@@ -108,7 +104,7 @@ async function registroConAgenda({ eventoId, nombre, email, telefono, codigo }) 
     : `Horario: ${ev.horario}.`;
   await sendResendEmail({
     to: email,
-    subject: `✦ Tu lugar en la ${ev.nombre} está confirmado`,
+    subject: `Tu lugar en la ${ev.nombre} está confirmado`,
     text: `Hola ${nombre}! Tu lugar en la ${ev.nombre} está confirmado gracias a tu Agenda Lunar 2027.\n\n${ev.fecha}\n${ev.lugar}\n${horario}${ubicacionEventoTexto(ev)}\n${ev.nota ? '\n' + ev.nota + '\n' : ''}\nCon amor cósmico,\nAndrea ✦ Lectora de Estrellas`,
     html: brandEmailShell(`
       <p style="font-size:17px;color:#1a1118;margin:0 0 16px;">Hola ${escapeHtml(nombre)}! ✦</p>

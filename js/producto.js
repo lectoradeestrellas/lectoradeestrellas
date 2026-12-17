@@ -193,6 +193,11 @@ function renderReviews(reviewsKey, productName) {
 
   // Init star selector
   initStarSelector();
+
+  // Link directo al formulario (p. ej. desde el correo que pide reseñas)
+  if (location.hash === '#write-review') {
+    setTimeout(() => document.getElementById('write-review')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
+  }
 }
 
 // Cuántas reseñas fijas se muestran antes del botón "Ver más reseñas"

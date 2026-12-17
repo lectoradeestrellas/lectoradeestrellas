@@ -6,7 +6,7 @@ const { brandEmailShell, escapeHtml } = require('./order-processing');
 
 const MI_CORREO = 'lalectorade.estrellas@gmail.com';
 const SITIO = 'https://lectoradeestrellas.com';
-const ASUNTO = '✦ Tu pedido ya tiene número de guía — Lectora de Estrellas';
+const ASUNTO = 'Tu pedido ya tiene número de guía — Lectora de Estrellas';
 
 function rastreoUrl(paqueteria, guia) {
   const g = encodeURIComponent(guia);

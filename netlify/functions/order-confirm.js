@@ -13,6 +13,7 @@ const {
   sendDownloadLink,
   decrementLimitedStock,
   estimateFee,
+  sendCodigoMagiaEstacional,
 } = require('./lib/order-processing');
 
 exports.handler = async (event) => {
@@ -62,7 +63,8 @@ exports.handler = async (event) => {
       state:      metadata.state || 'N/A',
       country:    metadata.country || 'MX',
       products:   metadata.products || 'N/A',
-      subtotal:   `$${((session.amount_subtotal || session.amount) / 100).toFixed(2)} MXN`,
+      // Un PaymentIntent no trae amount_subtotal: el subtotal es el total menos el envío
+      subtotal:   `$${(session.amount_subtotal ? session.amount_subtotal / 100 : session.amount / 100 - (parseFloat(metadata.shippingCost) || 0)).toFixed(2)} MXN`,
       shipping:   metadata.shippingCost ? `$${metadata.shippingCost} MXN` : 'Por calcular',
       total:      `$${(session.amount / 100).toFixed(2)} MXN`,
       carrier:    metadata.carrier || 'N/A',
@@ -83,6 +85,7 @@ exports.handler = async (event) => {
 
     // 3. Send confirmation email to customer
     await sendConfirmationEmail(orderData);
+    await sendCodigoMagiaEstacional(orderData); // código de eventos si compró la Agenda Lunar 2027
 
     // 4. Send notification to you (Andrea)
     await sendAdminNotification(orderData);

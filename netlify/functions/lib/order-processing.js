@@ -28,6 +28,7 @@ const EVENTOS = {
   'visionboard-party-2026': {
     nombre: 'Visionboard Party',
     fecha: 'Domingo 27 de diciembre de 2026',
+    fechaISO: '2026-12-27',
     horario: '4:00 a 7:00 pm',
     lugar: 'La Mano Oculta Café · San Pedro Garza García',
     direccion: 'Río Orinoco #175 L-13, Plaza de Marssella, San Pedro Garza García, N.L.',
@@ -35,6 +36,27 @@ const EVENTOS = {
   },
 };
 const textoEvento = ev => `${ev.fecha} · ${ev.horario}`;
+
+// Ciclo Magia Estacional: entrada gratis con la Agenda Lunar 2027 (el código va en el PDF bonus del QR).
+// Se puede cambiar sin tocar el código con la variable CODIGO_AGENDA en Netlify.
+const CODIGO_AGENDA = (process.env.CODIGO_AGENDA || 'MAGIALUNAR27').toUpperCase();
+const MAGIA_ESTACIONAL = [
+  { id: 'visionboard-party-2026', nombre: 'Visionboard Party', fecha: 'domingo 27 de diciembre', iso: '2026-12-27' },
+  { nombre: 'Árbol de Intenciones', fecha: 'domingo 21 de marzo', iso: '2027-03-21' },
+  { nombre: 'Portal 8/8', fecha: 'domingo 8 de agosto', iso: '2027-08-08' },
+  { nombre: 'Ritual 13 Intenciones', fecha: 'domingo 31 de octubre', iso: '2027-10-31' },
+];
+const hoyMty = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Monterrey' });
+const proximosMagiaEstacional = () => MAGIA_ESTACIONAL.filter(e => e.iso >= hoyMty());
+const compraAgenda2027 = products => /agenda lunar 2027|bundle lunar 2027/i.test(products || '');
+// ¿El pedido es de Monterrey / Nuevo León? (Pick up, estado NL, municipio del área metro o, sin dirección, lada 81)
+const MUNICIPIOS_MTY = /monterrey|san pedro|garza garc|guadalupe|apodaca|escobedo|santa catarina|san nicol[aá]s|ju[aá]rez|santiago|garc[ií]a|cadereyta|zuazua|pesquer[ií]a|salinas victoria/i;
+const esPedidoMty = (order) => {
+  if (/pick ?up|recoger/i.test(order.carrier || '')) return true;
+  if (String(order.state || '').trim()) return /nuevo le[oó]n|^n\.?\s?l\.?$/i.test(String(order.state).trim());
+  if (String(order.city || order.address || '').trim()) return MUNICIPIOS_MTY.test(`${order.city || ''} ${order.address || ''}`);
+  return /^(52)?1?81\d{8}$/.test(String(order.phone || '').replace(/\D/g, ''));
+};
 const mapaEvento = ev => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${ev.lugar.split(' · ')[0]}, ${ev.direccion}`)}`;
 // Dirección + botón al mapa para los correos de eventos
 const ubicacionEventoHtml = ev => ev.direccion ? `
@@ -325,10 +347,10 @@ const PICKUP_CARRIER = 'Recoger en Monterrey';
 const PICKUP_MESSAGE = 'Elegiste recoger tu pedido en el área metropolitana de Monterrey. Cuando esté listo te enviaré un correo con el día, el horario y el lugar de entrega.';
 
 // Aviso para pedidos de la Colección Lunar 2027 (hechos a mano). Cambia el tiempo aquí.
-const TIEMPO_ARTESANAL = 'en enero';
+const TIEMPO_ARTESANAL = 'en un plazo de 2 a 7 días hábiles, según la carga de producción';
 const esColeccionLunar = products => /lunar 2027/i.test(products || '');
 function avisoArtesanal(isPickup) {
-  return `Cada pieza de la Colección Lunar 2027 se elabora de forma artesanal, con mucho cuidado y atención al detalle, por lo que tu pedido estará listo ${TIEMPO_ARTESANAL}. Los pedidos se preparan en el orden en que se reciben y ${isPickup ? 'te avisaré por correo en cuanto el tuyo esté listo para recoger' : 'te avisaré por correo con tu número de guía en cuanto el tuyo esté listo'}. ¡Gracias por tu paciencia, vale la pena la espera! ✦`;
+  return `Cada pieza de la Colección Lunar 2027 se elabora de forma artesanal, con mucho cuidado y atención al detalle, por lo que tu pedido estará listo ${TIEMPO_ARTESANAL}. Los pedidos se preparan en el orden en que se reciben y ${isPickup ? 'te avisaré por correo en cuanto el tuyo esté listo para recoger' : 'te avisaré por correo con tu número de guía en cuanto el tuyo esté listo. Por ser temporada alta, la paquetería puede tardar un poco más de lo habitual en entregar'}. ¡Gracias por tu paciencia, vale la pena la espera! ✦`;
 }
 
 async function sendConfirmationEmail(order) {
@@ -394,7 +416,7 @@ async function sendConfirmationEmail(order) {
 
   await sendResendEmail({
     to: order.email,
-    subject: `✦ Confirmación de pedido ${order.orderId} — Lectora de Estrellas`,
+    subject: `Confirmación de pedido ${order.orderId} — Lectora de Estrellas`,
     html,
     text: `
 Hola ${order.customer}! ✦
@@ -494,7 +516,7 @@ async function sendDownloadLink(order, downloadLinksJson) {
 
   await sendResendEmail({
     to: order.email,
-    subject: `✦ Tu descarga está lista — Lectora de Estrellas`,
+    subject: `Tu descarga está lista — Lectora de Estrellas`,
     html,
     text: `
 Hola ${order.customer}! ✦
@@ -515,6 +537,65 @@ Andrea ✦ Lectora de Estrellas
   });
 }
 
+// Correo aparte para quien compra la Agenda Lunar 2027 (o el Bundle) en línea y es de Monterrey/NL: su código para
+// entrar gratis a los encuentros de Magia Estacional y cómo registrarse al próximo.
+async function sendCodigoMagiaEstacional(order) {
+  if (!compraAgenda2027(order.products) || !esPedidoMty(order)) return;
+  const proximos = proximosMagiaEstacional();
+  if (!proximos.length) return;
+  const siguiente = proximos[0];
+  const ev = siguiente.id && EVENTOS[siguiente.id];
+  const resto = ev ? proximos.slice(1) : proximos;
+  const linkEventos = 'https://lectoradeestrellas.com/eventos.html#proximos';
+  const nombre = String(order.customer || '').split(/\s+/)[0];
+
+  const bloqueEvento = ev ? `
+    <p style="font-size:15px;color:#1a1118;font-weight:bold;margin:0 0 10px;">Tu próximo encuentro: ${escapeHtml(ev.nombre)}</p>
+    <div style="background:#f5ede0;border-radius:8px;padding:16px 20px;margin:0 0 18px;">
+      <p style="font-size:14px;color:#3d2e3a;margin:0;line-height:1.7;">🗓 ${escapeHtml(ev.fecha)}<br>⏰ ${escapeHtml(ev.horario)}<br>📍 ${escapeHtml(ev.lugar)}</p>${ubicacionEventoHtml(ev)}
+    </div>
+    ${ev.nota ? `<p style="font-size:14px;color:#3d2e3a;line-height:1.6;margin:0 0 18px;">📖 ${escapeHtml(ev.nota)} Si tu agenda aún no te llega, no te preocupes: lo hacemos en cartulina con los materiales incluidos.</p>` : ''}
+    <div style="text-align:center;margin:0 0 24px;">
+      <a href="${linkEventos}" style="display:inline-block;background:#6b4471;color:#ffffff;font-size:13px;font-weight:bold;letter-spacing:0.5px;text-decoration:none;padding:14px 28px;border-radius:999px;">Registrarme gratis ✦</a>
+    </div>` : '';
+  const lista = resto.length ? `
+    <p style="font-size:14px;color:#3d2e3a;line-height:1.7;margin:0 0 22px;">${ev ? 'Y después, también con tu código:' : 'Estos son los próximos encuentros (te avisaré cuando abran los registros):'}<br>${resto.map(e => `&nbsp;&nbsp;· <strong>${escapeHtml(e.nombre)}</strong> · ${escapeHtml(e.fecha)}`).join('<br>')}</p>` : '';
+
+  await sendResendEmail({
+    to: order.email,
+    subject: ev ? `Tu entrada gratis a la ${ev.nombre} con tu Agenda Lunar 2027` : 'Tu Agenda Lunar 2027 incluye entrada gratis a Magia Estacional',
+    html: brandEmailShell(`
+    <p style="font-size:17px;color:#1a1118;margin:0 0 16px;">Hola ${escapeHtml(nombre)}! ✦</p>
+    <p style="font-size:15px;color:#3d2e3a;line-height:1.6;margin:0 0 20px;">Gracias por elegir tu <strong>Agenda Lunar 2027</strong> 💜 Además de acompañarte todo el año, incluye <strong>entrada gratis</strong> a los encuentros de Magia Estacional en La Mano Oculta Café (San Pedro Garza García, Monterrey).</p>
+    <div style="border:1.5px dashed #d4a853;border-radius:12px;padding:16px 20px;margin:0 0 22px;text-align:center;">
+      <p style="font-size:12px;color:#9b7a9e;margin:0 0 4px;text-transform:uppercase;letter-spacing:1px;">Tu código</p>
+      <p style="font-size:26px;color:#3d1f45;font-weight:bold;letter-spacing:3px;margin:0 0 8px;">${CODIGO_AGENDA}</p>
+      <p style="font-size:13px;color:#5e4d61;line-height:1.5;margin:0;">Al registrarte, elige <strong>"Tengo mi Agenda Lunar 2027"</strong> y escribe este código. Es solo para quienes tienen la agenda, por favor no lo compartas.</p>
+    </div>
+    ${bloqueEvento}
+    ${lista}
+    <p style="font-size:13px;color:#9b7a9e;line-height:1.6;margin:0;">Cualquier duda escríbeme a lalectorade.estrellas@gmail.com o en Instagram <a href="https://instagram.com/lectoradeestrellas" style="color:#6b4471;">@lectoradeestrellas</a></p>
+    `),
+    text: `Hola ${nombre}! ✦
+
+Gracias por elegir tu Agenda Lunar 2027. Además de acompañarte todo el año, incluye entrada gratis a los encuentros de Magia Estacional en La Mano Oculta Café (San Pedro Garza García, Monterrey).
+
+Tu código: ${CODIGO_AGENDA}
+Al registrarte, elige "Tengo mi Agenda Lunar 2027" y escribe este código. Es solo para quienes tienen la agenda, por favor no lo compartas.
+${ev ? `
+Tu próximo encuentro: ${ev.nombre}
+${ev.fecha} · ${ev.horario}
+${ev.lugar}${ubicacionEventoTexto(ev)}
+Registrarme gratis: ${linkEventos}
+` : ''}${resto.length ? `
+${ev ? 'Y después, también con tu código:' : 'Próximos encuentros (te avisaré cuando abran los registros):'}
+${resto.map(e => `  · ${e.nombre} · ${e.fecha}`).join('\n')}
+` : ''}
+Con amor cósmico,
+Andrea ✦ Lectora de Estrellas`,
+  });
+}
+
 module.exports = {
   estimateFee,
   getGoogleToken,
@@ -531,6 +612,10 @@ module.exports = {
   textoEvento,
   ubicacionEventoHtml,
   ubicacionEventoTexto,
+  CODIGO_AGENDA,
+  MAGIA_ESTACIONAL,
+  proximosMagiaEstacional,
+  sendCodigoMagiaEstacional,
   brandEmailShell,
   escapeHtml,
 };

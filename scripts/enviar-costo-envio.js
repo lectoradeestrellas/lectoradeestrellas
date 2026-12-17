@@ -14,7 +14,7 @@ const { brandEmailShell, escapeHtml } = require('../netlify/functions/lib/order-
 try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch {}
 
 const MI_CORREO = 'lalectorade.estrellas@gmail.com';
-const ASUNTO = '✦ Costo de envío de tu pedido — Lectora de Estrellas';
+const ASUNTO = 'Costo de envío de tu pedido — Lectora de Estrellas';
 
 const precio = (n) => `$${Number(n).toLocaleString('es-MX')} MXN`;
 
@@ -35,7 +35,7 @@ function buildHtml(nombre, opciones, conCaptura = true) {
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 24px;">${filas}
     </table>
 
-    <p style="font-size:15px;color:#3d2e3a;line-height:1.6;margin:0 0 24px;">Elige la opción que prefieras y da clic en su botón para pagarla. Es necesario cubrir el costo de envío para poder despachar tu pedido. Te recuerdo que los envíos inician a partir de enero y se realizan en el orden en que se recibieron las compras. Como cada pieza está hecha de forma artesanal, el tiempo de entrega de la paquetería empieza a contar a partir de que tu pedido sale de mi taller.</p>
+    <p style="font-size:15px;color:#3d2e3a;line-height:1.6;margin:0 0 24px;">Elige la opción que prefieras y da clic en su botón para pagarla. Es necesario cubrir el costo de envío para poder despachar tu pedido. Tu pedido se prepara en 2 a 7 días hábiles, en el orden en que se recibieron las compras. Como cada pieza está hecha de forma artesanal, el tiempo de entrega de la paquetería empieza a contar a partir de que tu pedido sale de mi taller.</p>
 
     <p style="font-size:13px;color:#9b7a9e;line-height:1.6;margin:0;">Cualquier duda, responde a este correo o escríbeme en Instagram <a href="https://instagram.com/lectoradeestrellas" style="color:#6b4471;">@lectoradeestrellas</a></p>
   `);
@@ -48,7 +48,7 @@ Muchas gracias por tu pedido. Al momento de tu compra la página no pudo calcula
 
 ${opciones.map((o) => `✦ ${o.nombre} — ${precio(o.precio)}${o.dias ? ` (entrega en ${o.dias})` : ''}\n  Pagar: ${o.link}`).join('\n')}
 
-Elige la opción que prefieras y da clic en su link para pagarla. Es necesario cubrir el costo de envío para poder despachar tu pedido. Te recuerdo que los envíos inician a partir de enero y se realizan en el orden en que se recibieron las compras. Como cada pieza está hecha de forma artesanal, el tiempo de entrega de la paquetería empieza a contar a partir de que tu pedido sale de mi taller.
+Elige la opción que prefieras y da clic en su link para pagarla. Es necesario cubrir el costo de envío para poder despachar tu pedido. Tu pedido se prepara en 2 a 7 días hábiles, en el orden en que se recibieron las compras. Como cada pieza está hecha de forma artesanal, el tiempo de entrega de la paquetería empieza a contar a partir de que tu pedido sale de mi taller.
 
 Cualquier duda, responde a este correo o escríbeme en Instagram @lectoradeestrellas
 

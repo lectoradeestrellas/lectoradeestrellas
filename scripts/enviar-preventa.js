@@ -12,7 +12,7 @@ try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch {}
 const AGENDA_URL = 'https://lectoradeestrellas.com/producto-agenda-lunar-2027.html';
 // La imagen se toma del sitio publicado (en --vista se usa la copia local)
 let IMG_URL = 'https://lectoradeestrellas.com/images/productos/agenda-lunar-2027-1.jpg';
-const ASUNTO = '✦ Tu acceso anticipado a la preventa de la Agenda Lunar 2027';
+const ASUNTO = 'Tu acceso anticipado a la preventa de la Agenda Lunar 2027';
 
 function buildHtml(nombre) {
   return brandEmailShell(`

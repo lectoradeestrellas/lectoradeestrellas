@@ -13,7 +13,7 @@ const { brandEmailShell, escapeHtml } = require('../netlify/functions/lib/order-
 try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch {}
 
 // ── Datos de la entrega (cámbialos para la próxima entrega) ──────────
-const FECHA_ENTREGA = 'viernes 11 de diciembre a las 4 pm';
+const FECHA_ENTREGA = 'domingo 13 de diciembre a las 7 pm';
 const ENTREGO_EN_PERSONA = false; // true si Andrea estará en el café entregando ese día
 const LUGAR = 'La Mano Oculta Café';
 const DIRECCION = 'Río Orinoco #175 L-13, Plaza de Marssella, San Pedro Garza García';
@@ -21,8 +21,8 @@ const MAPA = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
 
 const MI_CORREO = 'lalectorade.estrellas@gmail.com';
 const SITIO = 'https://lectoradeestrellas.com';
-const ASUNTO = '✦ Tu pedido está listo para recoger en Monterrey — Lectora de Estrellas';
-const ASUNTO_RECORDATORIO = '✦ Recordatorio: tu pedido te espera en La Mano Oculta Café — Lectora de Estrellas';
+const ASUNTO = 'Tu pedido está listo para recoger en Monterrey — Lectora de Estrellas';
+const ASUNTO_RECORDATORIO = 'Recordatorio: tu pedido te espera en La Mano Oculta Café — Lectora de Estrellas';
 let RECORDATORIO = false;
 
 const intro = (producto) => RECORDATORIO

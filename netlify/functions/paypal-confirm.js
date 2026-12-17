@@ -13,6 +13,7 @@ const {
   sendAdminNotification,
   sendDownloadLink,
   decrementLimitedStock,
+  sendCodigoMagiaEstacional,
 } = require('./lib/order-processing');
 
 exports.handler = async (event) => {
@@ -70,6 +71,7 @@ exports.handler = async (event) => {
 
     // 3. Send confirmation email to customer
     await sendConfirmationEmail(orderData);
+    await sendCodigoMagiaEstacional(orderData); // código de eventos si compró la Agenda Lunar 2027
 
     // 4. Send notification to you (Andrea)
     await sendAdminNotification(orderData);
