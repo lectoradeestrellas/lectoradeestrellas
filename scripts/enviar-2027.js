@@ -105,7 +105,7 @@ function buildHtml(nombre) {
     </table>
 
     <div style="background:#f5ede0;border-left:3px solid #d4a853;border-radius:8px;padding:14px 18px;margin:28px 0 24px;">
-      <p style="font-size:14px;color:#3d2e3a;line-height:1.6;margin:0;">Cada pieza se elabora a mano: tu pedido se prepara en 2 a 7 días hábiles, en el orden en que llegan los pedidos. Por temporada alta, la paquetería puede tardar un poco más. Si estás en Monterrey, también puedes elegir recogerlo en La Mano Oculta Café.</p>
+      <p style="font-size:14px;color:#3d2e3a;line-height:1.6;margin:0;">Cada pieza se elabora a mano: tu pedido se prepara en 3 a 10 días hábiles a partir de la confirmación de tu pago, en el orden en que llegan los pedidos. Por temporada alta, la paquetería puede tardar un poco más. Si estás en Monterrey, también puedes elegir recogerlo en La Mano Oculta Café.</p>
     </div>
 
     <p style="${P}">Gracias por dejar que la luna te acompañe. Que tu 2027 esté lleno de intención y magia 💜</p>
@@ -142,7 +142,7 @@ PARA EMPEZAR DESDE EL 1 DE ENERO
 Calendario Astrológico Digital 2027 · $350 MXN. Lo descargas al momento. Ya viene incluido con la Agenda.
 ${URL.digital}
 
-Cada pieza se elabora a mano: tu pedido se prepara en 2 a 7 días hábiles, en el orden en que llegan los pedidos. Por temporada alta, la paquetería puede tardar un poco más. Si estás en Monterrey, también puedes elegir recogerlo en La Mano Oculta Café.
+Cada pieza se elabora a mano: tu pedido se prepara en 3 a 10 días hábiles a partir de la confirmación de tu pago, en el orden en que llegan los pedidos. Por temporada alta, la paquetería puede tardar un poco más. Si estás en Monterrey, también puedes elegir recogerlo en La Mano Oculta Café.
 
 Gracias por dejar que la luna te acompañe. Que tu 2027 esté lleno de intención y magia.
 

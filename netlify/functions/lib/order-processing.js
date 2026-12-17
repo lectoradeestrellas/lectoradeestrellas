@@ -347,7 +347,7 @@ const PICKUP_CARRIER = 'Recoger en Monterrey';
 const PICKUP_MESSAGE = 'Elegiste recoger tu pedido en el área metropolitana de Monterrey. Cuando esté listo te enviaré un correo con el día, el horario y el lugar de entrega.';
 
 // Aviso para pedidos de la Colección Lunar 2027 (hechos a mano). Cambia el tiempo aquí.
-const TIEMPO_ARTESANAL = 'en un plazo de 2 a 7 días hábiles, según la carga de producción';
+const TIEMPO_ARTESANAL = 'en un plazo de 3 a 10 días hábiles a partir de la confirmación de tu pago, según la carga de producción';
 const esColeccionLunar = products => /lunar 2027/i.test(products || '');
 function avisoArtesanal(isPickup) {
   return `Cada pieza de la Colección Lunar 2027 se elabora de forma artesanal, con mucho cuidado y atención al detalle, por lo que tu pedido estará listo ${TIEMPO_ARTESANAL}. Los pedidos se preparan en el orden en que se reciben y ${isPickup ? 'te avisaré por correo en cuanto el tuyo esté listo para recoger' : 'te avisaré por correo con tu número de guía en cuanto el tuyo esté listo. Por ser temporada alta, la paquetería puede tardar un poco más de lo habitual en entregar'}. ¡Gracias por tu paciencia, vale la pena la espera! ✦`;
